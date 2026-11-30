@@ -106,3 +106,26 @@ summary::-webkit-details-marker{display:none}
 .grp.all{color:var(--mark-2)}
 .grp-items{border-bottom:2px solid currentColor;padding-bottom:4px;color:var(--ink)}
 .grp-cap{font:600 12px/1.6 var(--font-body);white-space:nowrap}
+/* a system: two equations under one brace */
+.sys{display:inline-block;border-left:2.5px solid var(--ink-soft);border-radius:8px 0 0 8px;padding:0 0 0 10px;line-height:1.6;vertical-align:middle}
+.sys > span{display:block;white-space:nowrap}
+/* a coordinate plane drawn by L.plot: x — mark 1, y and the graph — mark 3 */
+.plot{display:block;width:100%;max-width:420px;height:auto;margin:10px auto 0;user-select:none;-webkit-user-select:none}
+.plot .gl{stroke:var(--grid);stroke-width:1}
+.plot .ax{stroke:var(--ink-soft);stroke-width:1.5}
+.plot .ah{fill:var(--ink-soft)}
+.plot .al{font:italic 600 14px var(--font-body);fill:var(--ink-soft);text-anchor:middle;dominant-baseline:central}
+.plot .tk{font:500 10.5px var(--font-mono);fill:var(--ink-soft);dominant-baseline:central}
+.plot .cv{fill:none;stroke:var(--mark-3);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.plot .pj{stroke:var(--mark-1);stroke-width:1.5;stroke-dasharray:4 3}
+.plot .pjy{stroke:var(--mark-3);stroke-width:1.5;stroke-dasharray:4 3}
+.plot .pt{fill:var(--mark-3);stroke:var(--card);stroke-width:2}
+.plot .now{fill:var(--mark-3);stroke:var(--card);stroke-width:2.5}
+.plot .hole{fill:var(--card);stroke:var(--mark-3);stroke-width:3}
+.plot .po{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.plot .end{fill:var(--mark-3)}
+.plot .band{fill:var(--mark-1-wash)}
+/* a slider with its value */
+.ctl{display:flex;align-items:center;gap:10px;font:600 15px var(--font-mono);margin:10px 0}
+.ctl span{min-width:7ch}
+.ctl input{flex:1;min-width:0;accent-color:var(--pen);height:28px}

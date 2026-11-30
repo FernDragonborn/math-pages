@@ -18,25 +18,9 @@
 .pair{font:700 30px var(--font-mono);margin:10px 0 4px}
 /* a step line is a whole computation, so it is set smaller than an expression of the model page */
 #deriv .ln{font-size:16px;padding:5px 0}
-.plot{display:block;width:100%;max-width:420px;height:auto;margin:10px auto 0;user-select:none;-webkit-user-select:none}
-.plot .gl{stroke:var(--grid);stroke-width:1}
-.plot .ax{stroke:var(--ink-soft);stroke-width:1.5}
-.plot .ah{fill:var(--ink-soft)}
-.plot .al{font:italic 600 14px var(--font-body);fill:var(--ink-soft);text-anchor:middle;dominant-baseline:central}
-.plot .tk{font:500 10.5px var(--font-mono);fill:var(--ink-soft);dominant-baseline:central}
-.plot .cv{fill:none;stroke:var(--mark-3);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .plot .ch{fill:none;stroke:var(--ink-soft);stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round}
-.plot .pj{stroke:var(--mark-1);stroke-width:1.5;stroke-dasharray:4 3}
-.plot .pjy{stroke:var(--mark-3);stroke-width:1.5;stroke-dasharray:4 3}
 .plot .lv{stroke:var(--mark-3);stroke-width:2;stroke-dasharray:7 4}
-.plot .pt{fill:var(--mark-3);stroke:var(--card);stroke-width:2}
-.plot .now{fill:var(--mark-3);stroke:var(--card);stroke-width:2.5}
-.plot .own{fill:var(--card);stroke:var(--mark-3);stroke-width:3}
 .plot .px{fill:var(--mark-1);stroke:var(--card);stroke-width:2}
-.plot .po{fill:var(--card);stroke:var(--ink);stroke-width:2}
-.ctl{display:flex;align-items:center;gap:10px;font:600 15px var(--font-mono);margin:10px 0}
-.ctl span{min-width:7ch}
-.ctl input{flex:1;min-width:0;accent-color:var(--pen);height:28px}
 .found{font-size:16px;margin:6px 0}
 summary::after{content:"  — так чи ні?";font:400 13px var(--font-body);color:var(--ink-soft)}
 details[open] summary::after{content:""}
@@ -121,6 +105,7 @@ details.q summary::after{content:""}
   Пара (x; y) — точка; першим іде x.<br>
   Графік — усі такі точки разом. Їх безліч, тому вони зливаються в лінію.<br>
   Точка лежить на графіку, якщо її x, підставлений у правило, дає її y.<br><br>
+  Правило різне для різних x — <a href="../funktsiia-z-umovamy/">«Функція з умовами»</a>.<br>
   Далі: як виглядають графіки прямої, параболи, гіперболи, кореня й інших функцій і як їх зсувати — <a href="../hrafiky/">шпаргалка «Графіки функцій»</a>.
 </div>
 
@@ -128,41 +113,9 @@ details.q summary::after{content:""}
 <script src="/assets/lesson.js"></script>
 <script>
 (function(){
-const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg', M=L.MINUS;
+const $=id=>document.getElementById(id), M=L.MINUS, plot=L.plot;
 const fmt=v=>L.fmt(v===0?0:v), par=v=>v<0?`(${fmt(v)})`:fmt(v);
 const X_=t=>`<span class="cx">${t}</span>`, Y_=t=>`<span class="cy">${t}</span>`;
-function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;parent&&parent.appendChild(e);return e}
-
-/* a plot with numbers along the bottom and left edges, outside the grid: a curve or a point
-   inside never runs over them */
-function plot(svg,{xmin,xmax,ymin,ymax,U,step=1}){
-  const lab=v=>Math.abs(v-Math.round(v))<1e-9;   // numbers only on whole values: half-cell labels collide
-  const L0=26,T0=18,W=(xmax-xmin)*U,H=(ymax-ymin)*U;
-  svg.setAttribute('viewBox',`0 0 ${L0+W+20} ${T0+H+22}`);svg.replaceChildren();
-  const X=x=>L0+(x-xmin)*U, Y=y=>T0+(ymax-y)*U, id='c'+svg.id;
-  const cp=el('clipPath',{id},el('defs',{},svg));el('rect',{x:L0,y:T0,width:W,height:H},cp);
-  const b=el('g',{},svg);
-  for(let x=Math.ceil(xmin/step)*step;x<=xmax+1e-9;x+=step){el('line',{x1:X(x),y1:T0,x2:X(x),y2:T0+H,class:'gl'},b);if(lab(x))el('text',{x:X(x),y:T0+H+11,class:'tk','text-anchor':'middle'},b,fmt(Math.round(x)))}
-  for(let y=Math.ceil(ymin/step)*step;y<=ymax+1e-9;y+=step){el('line',{x1:L0,y1:Y(y),x2:L0+W,y2:Y(y),class:'gl'},b);if(lab(y))el('text',{x:L0-5,y:Y(y),class:'tk','text-anchor':'end'},b,fmt(Math.round(y)))}
-  el('line',{x1:L0,y1:Y(0),x2:L0+W+4,y2:Y(0),class:'ax'},b);el('line',{x1:X(0),y1:T0+H,x2:X(0),y2:T0-4,class:'ax'},b);
-  el('path',{d:`M${L0+W+10} ${Y(0)}l-7 -4v8z`,class:'ah'},b);el('path',{d:`M${X(0)} ${T0-10}l-4 7h8z`,class:'ah'},b);
-  el('text',{x:L0+W+13,y:Y(0)+12,class:'al'},b,'x');el('text',{x:X(0)+11,y:T0-9,class:'al'},b,'y');
-  const g=el('g',{'clip-path':`url(#${id})`},svg),top=el('g',{},svg);
-  const inside=(x,y)=>isFinite(y)&&x>=xmin-1e-9&&x<=xmax+1e-9&&y>=ymin-1e-9&&y<=ymax+1e-9;
-  return {
-    g,top,inside,
-    curve(f,cls,breaks=[]){let d='',pen=false,px=null;
-      for(let x=xmin-.5;x<=xmax+.5;x+=.01){const y=f(x),cross=px!==null&&breaks.some(q=>(px-q)*(x-q)<=0);px=x;
-        if(!isFinite(y)||Math.abs(y)>60||cross){pen=false;continue}
-        d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true}
-      el('path',{d,class:cls},g)},
-    poly(pts,cls){el('polyline',{points:pts.map(([x,y])=>X(x)+','+Y(y)).join(' '),class:cls},g)},
-    seg(x1,y1,x2,y2,cls){el('line',{x1:X(x1),y1:Y(y1),x2:X(x2),y2:Y(y2),class:cls},g)},
-    dot(x,y,cls,r=5){if(inside(x,y))el('circle',{cx:X(x),cy:Y(y),r,class:cls},top)},
-    // the dashed way to a point: along x first, then up or down to y
-    feet(x,y){if(!inside(x,y))return;el('line',{x1:X(0),y1:Y(0),x2:X(x),y2:Y(0),class:'pj'},g);el('line',{x1:X(x),y1:Y(0),x2:X(x),y2:Y(y),class:'pjy'},g)}
-  };
-}
 const cells=n=>`${fmt(Math.abs(n))} ${L.plural(Math.abs(n),'клітинку','клітинки','клітинок')}`;
 const isInt=v=>Math.abs(v-Math.round(v))<1e-9;
 function way(x,y){
@@ -205,7 +158,7 @@ function drawPlot(){
   if(done)P.curve(F.f,'cv',F.breaks||[]);
   for(let i=0;i<n;i++){const x=F.xs[i],y=F.f(x);if(!isFinite(y))continue;
     if(i===n-1&&!done){P.feet(x,y);P.dot(x,y,'now',7)}else P.dot(x,y,'pt',5)}
-  if(own&&isFinite(own.y)){P.feet(own.x,own.y);P.dot(own.x,own.y,'own',7)}
+  if(own&&isFinite(own.y)){P.feet(own.x,own.y);P.dot(own.x,own.y,'hole',7)}
 }
 function pick(){L.chips($('pick'),FN.map((F,i)=>({v:i,sub:F.sub,label:F.label})),fi,v=>{fi=v;stage=1;pick();D.toStart();ownRead();drawPlot()})}
 function ownRead(){

@@ -44,6 +44,11 @@ button:focus-visible,.search:focus-visible,a:focus-visible,.stn:focus-visible{ou
 .empty{color:var(--muted);text-align:center;margin:0}
 .empty[hidden],[hidden]{display:none!important}
 
+mark{background:var(--accent-bg);color:var(--accent);border-radius:3px;padding:0 2px}
+.terms{font-size:13.5px;line-height:1.4;color:var(--muted)}
+/* the list of found stations never takes the whole map: past a few rows it scrolls */
+#results{display:flex;flex-direction:column;gap:6px;max-width:520px;max-height:34vh;overflow:auto}
+#results button{display:flex;flex-direction:column;gap:2px;flex:none;text-align:left;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:4px;background:var(--sheet);color:var(--ink);padding:8px 12px;font:500 15px var(--font-body);cursor:pointer}
 /* tags: under the title, never beside it (docs/internals/menu.md ▸ На телефоні) */
 .tags{display:flex;flex-wrap:wrap;gap:4px}
 .tags i{font-style:normal;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
@@ -155,12 +160,13 @@ footer a{color:inherit}
   <div id="controls">
   <div class="ctl-row">
     <div class="views" id="ui" role="group" aria-label="Вигляд" hidden><button type="button" data-view="cards">Картки</button><button type="button" data-view="map">Мапа</button></div>
-    <input class="search" id="q" type="search" placeholder="Пошук статті" autocomplete="off" aria-label="Пошук статті" hidden>
+    <input class="search" id="q" type="search" placeholder="Стаття чи термін" autocomplete="off" aria-label="Пошук статті чи терміна" hidden>
   </div>
   <div class="ctl-row">
     <div class="chips" id="grades" role="group" aria-label="Клас" hidden></div>
     <div class="chips" id="groups" role="group" aria-label="Групувати" hidden></div>
   </div>
+  <div id="results" aria-live="polite" hidden></div>
   </div>
   <div id="cardsView"></div>
   <div id="mapView" hidden>
@@ -175,14 +181,14 @@ footer a{color:inherit}
   <section class="topic" id="stupeni-i-loharyfmy" style="--c:var(--t1)">
     <h2>Ступені, корені й логарифми</h2>
     <div class="cards">
-      <a class="card" style="--c:var(--t1)" data-class="7" data-area="алгебра" data-kind="урок" href="stupeni-i-loharyfmy/shcho-take-stupin/"><b>Що таке ступінь</b><span>Основа й показник: що множимо і скільки разів. Основою може бути будь-що, і видно, як запис розкладається.</span></a>
-      <a class="card" style="--c:var(--t1)" data-class="7" data-area="алгебра" data-kind="урок" href="stupeni-i-loharyfmy/vlastyvosti-stupenia/"><b>Властивості ступеня</b><span>Множення, ділення, ступінь ступеня, добутку й частки — кожне правило видно з розкладу на копії.</span></a>
-      <a class="card" style="--c:var(--t1)" data-class="8" data-area="алгебра" data-kind="урок" href="stupeni-i-loharyfmy/nulovyi-i-vidiemnyi-pokaznyk/"><b>Нульовий і відʼємний показник</b><span>Драбина ступенів униз від одиниці: чому нульовий ступінь дає одиницю, а відʼємний — дріб.</span></a>
-      <a class="card" style="--c:var(--t1)" data-class="8" data-area="алгебра" data-kind="урок" href="stupeni-i-loharyfmy/standartnyi-vyhliad-chysla/"><b>Стандартний вигляд числа</b><span>Дуже велике чи дуже мале число коротко, через ступінь десяти: переносимо кому крок за кроком.</span></a>
-      <a class="card" style="--c:var(--t1)" data-class="10" data-area="алгебра" data-kind="урок" href="stupeni-i-loharyfmy/korin-n-stupenia/"><b>Корінь n-го ступеня</b><span>Яке число в n-му ступені дає задане: коли коренів два, один або жодного.</span></a>
-      <a class="card" style="--c:var(--t1)" data-class="10" data-area="алгебра" data-kind="урок" href="stupeni-i-loharyfmy/drobovyi-pokaznyk/"><b>Дробовий показник</b><span>Ступінь з дробом у показнику — частина кроку; і чому основа тільки додатна.</span></a>
-      <a class="card" style="--c:var(--t1)" data-class="7 8 10" data-area="алгебра" data-kind="шпаргалка" href="stupeni-i-loharyfmy/shpargalka/"><b>Шпаргалка: ступені й корені</b><span>Усі правила теми, кожне з живим прикладом і посиланням на розклад.</span></a>
-      <a class="card" style="--c:var(--t1)" data-class="11" data-area="алгебра" data-kind="урок,тренажер" href="stupeni-i-loharyfmy/loharyfmy-z-nulia/"><b>Логарифми з нуля</b><span>Від «у який ступінь?» до рівнянь, з тренажером наприкінці.</span></a>
+      <a class="card" style="--c:var(--t1)" data-class="7" data-area="алгебра" data-kind="урок" data-terms="ступінь з натуральним показником; основа ступеня; показник ступеня; піднесення до ступеня; квадрат числа; куб числа" href="stupeni-i-loharyfmy/shcho-take-stupin/"><b>Що таке ступінь</b><span>Основа й показник: що множимо і скільки разів. Основою може бути будь-що, і видно, як запис розкладається.</span></a>
+      <a class="card" style="--c:var(--t1)" data-class="7" data-area="алгебра" data-kind="урок" data-terms="властивості ступеня з натуральним показником; основна властивість ступеня; добуток ступенів з однаковою основою; частка ступенів з однаковою основою; ступінь добутку" href="stupeni-i-loharyfmy/vlastyvosti-stupenia/"><b>Властивості ступеня</b><span>Множення, ділення, ступінь ступеня, добутку й частки — кожне правило видно з розкладу на копії.</span></a>
+      <a class="card" style="--c:var(--t1)" data-class="8" data-area="алгебра" data-kind="урок" data-terms="ступінь із цілим відʼємним показником; ступінь з цілим показником; ступінь з нульовим показником" href="stupeni-i-loharyfmy/nulovyi-i-vidiemnyi-pokaznyk/"><b>Нульовий і відʼємний показник</b><span>Драбина ступенів униз від одиниці: чому нульовий ступінь дає одиницю, а відʼємний — дріб.</span></a>
+      <a class="card" style="--c:var(--t1)" data-class="8" data-area="алгебра" data-kind="урок" data-terms="стандартний вигляд числа; порядок числа" href="stupeni-i-loharyfmy/standartnyi-vyhliad-chysla/"><b>Стандартний вигляд числа</b><span>Дуже велике чи дуже мале число коротко, через ступінь десяти: переносимо кому крок за кроком.</span></a>
+      <a class="card" style="--c:var(--t1)" data-class="10" data-area="алгебра" data-kind="урок" data-terms="корінь n-го ступеня; арифметичний корінь n-го ступеня; квадратний корінь; властивості кореня n-го ступеня" href="stupeni-i-loharyfmy/korin-n-stupenia/"><b>Корінь n-го ступеня</b><span>Яке число в n-му ступені дає задане: коли коренів два, один або жодного.</span></a>
+      <a class="card" style="--c:var(--t1)" data-class="10" data-area="алгебра" data-kind="урок" data-terms="ступінь з раціональним показником" href="stupeni-i-loharyfmy/drobovyi-pokaznyk/"><b>Дробовий показник</b><span>Ступінь з дробом у показнику — частина кроку; і чому основа тільки додатна.</span></a>
+      <a class="card" style="--c:var(--t1)" data-class="7 8 10" data-area="алгебра" data-kind="шпаргалка" data-terms="ступінь з натуральним показником; ступінь із цілим показником; ступінь з раціональним показником; корінь n-го ступеня" href="stupeni-i-loharyfmy/shpargalka/"><b>Шпаргалка: ступені й корені</b><span>Усі правила теми, кожне з живим прикладом і посиланням на розклад.</span></a>
+      <a class="card" style="--c:var(--t1)" data-class="11" data-area="алгебра" data-kind="урок,тренажер" data-terms="логарифм; основна логарифмічна тотожність; десятковий логарифм; логарифм добутку; логарифм частки; логарифмічна функція; логарифмічні рівняння; логарифмічні нерівності" href="stupeni-i-loharyfmy/loharyfmy-z-nulia/"><b>Логарифми з нуля</b><span>Від «у який ступінь?» до рівнянь, з тренажером наприкінці.</span></a>
     </div>
   </section>
 
@@ -196,37 +202,38 @@ footer a{color:inherit}
   <section class="topic" id="droby" style="--c:var(--t2)">
     <h2>Дроби</h2>
     <div class="cards">
-      <a class="card" style="--c:var(--t2)" data-class="8" data-area="алгебра" data-kind="урок" href="droby/osnovna-vlastyvist-drobu/"><b>Основна властивість дробу</b><span>Чому дріб не змінюється, як скорочувати й зводити до нового знаменника.</span></a>
-      <a class="card" style="--c:var(--t2)" data-class="8" data-area="алгебра" data-kind="урок" href="droby/mnozhennia-i-dilennia-drobiv/"><b>Множення, ділення й ступінь дробу</b><span>В один дріб → розклади на множники → скороти, з перевіркою на числі.</span></a>
-      <a class="card" style="--c:var(--t2)" data-class="8" data-area="алгебра" data-kind="шпаргалка" href="droby/spilnyi-znamennyk/"><b>Спільний знаменник</b><span>Як знайти найменший спільний знаменник: на числах і на виразах.</span></a>
+      <a class="card" style="--c:var(--t2)" data-class="8" data-area="алгебра" data-kind="урок" data-terms="основна властивість раціонального дробу; скорочення дробів; зведення дробу до нового знаменника; раціональний дріб" href="droby/osnovna-vlastyvist-drobu/"><b>Основна властивість дробу</b><span>Чому дріб не змінюється, як скорочувати й зводити до нового знаменника.</span></a>
+      <a class="card" style="--c:var(--t2)" data-class="8" data-area="алгебра" data-kind="урок" data-terms="множення раціональних дробів; ділення раціональних дробів; піднесення раціонального дробу до ступеня" href="droby/mnozhennia-i-dilennia-drobiv/"><b>Множення, ділення й ступінь дробу</b><span>В один дріб → розклади на множники → скороти, з перевіркою на числі.</span></a>
+      <a class="card" style="--c:var(--t2)" data-class="8" data-area="алгебра" data-kind="шпаргалка" data-terms="зведення дробів до спільного знаменника; найменший спільний знаменник; додатковий множник" href="droby/spilnyi-znamennyk/"><b>Спільний знаменник</b><span>Як знайти найменший спільний знаменник: на числах і на виразах.</span></a>
     </div>
   </section>
 
   <section class="topic" id="rivniannia" style="--c:var(--t4)">
     <h2>Рівняння</h2>
     <div class="cards">
-      <a class="card" style="--c:var(--t4)" data-class="7" data-area="алгебра" data-kind="урок" href="rivniannia/totozhni-peretvorennia/"><b>Тотожні перетворення</b><span>Переписуємо вираз крок за кроком, а значення при x не змінюється.</span></a>
-      <a class="card" style="--c:var(--t4)" data-class="8" data-area="алгебра" data-kind="урок" href="rivniannia/peretvorennia-rivnian/"><b>Що саме не має змінитися</b><span>Тотожні й рівносильні перетворення і де губляться або зʼявляються зайві корені.</span></a>
-      <a class="card" style="--c:var(--t4)" data-class="7" data-area="алгебра" data-kind="урок" href="rivniannia/liniine-rivniannia/"><b>Лінійне рівняння з однією змінною</b><span>Від будь-якого вигляду до ax = b крок за кроком: один корінь, жодного чи будь-яке число.</span></a>
-      <a class="card" style="--c:var(--t4)" data-class="7" data-area="алгебра" data-kind="урок" href="rivniannia/systemy-rivnian/"><b>Системи лінійних рівнянь</b><span>Підстановка й додавання на тій самій системі, і дві прямі на площині: один розвʼязок, жодного чи безліч.</span></a>
-      <a class="card" style="--c:var(--t4)" data-class="7" data-area="алгебра" data-kind="урок" href="rivniannia/terezy-obydvi-chastyny/"><b>Терези: роби з обома частинами однакове</b><span>Кожна дія йде на обидві чаші, корінь лишається той самий.</span></a>
+      <a class="card" style="--c:var(--t4)" data-class="7" data-area="алгебра" data-kind="урок" data-terms="тотожно рівні вирази; тотожні перетворення виразу; зведення подібних доданків; розкриття дужок; винесення спільного множника за дужки" href="rivniannia/totozhni-peretvorennia/"><b>Тотожні перетворення</b><span>Переписуємо вираз крок за кроком, а значення при x не змінюється.</span></a>
+      <a class="card" style="--c:var(--t4)" data-class="8" data-area="алгебра" data-kind="урок" data-terms="рівносильні рівняння; тотожно рівні вирази; сторонній корінь" href="rivniannia/peretvorennia-rivnian/"><b>Що саме не має змінитися</b><span>Тотожні й рівносильні перетворення і де губляться або зʼявляються зайві корені.</span></a>
+      <a class="card" style="--c:var(--t4)" data-class="7" data-area="алгебра" data-kind="урок" data-terms="лінійне рівняння з однією змінною; корінь рівняння; розвʼязування задач за допомогою рівнянь" href="rivniannia/liniine-rivniannia/"><b>Лінійне рівняння з однією змінною</b><span>Від будь-якого вигляду до ax = b крок за кроком: один корінь, жодного чи будь-яке число.</span></a>
+      <a class="card" style="--c:var(--t4)" data-class="7" data-area="алгебра" data-kind="урок" data-terms="система рівнянь з двома змінними; розвʼязок системи; метод підстановки; метод додавання; графічний метод розвʼязування системи" href="rivniannia/systemy-rivnian/"><b>Системи лінійних рівнянь</b><span>Підстановка й додавання на тій самій системі, і дві прямі на площині: один розвʼязок, жодного чи безліч.</span></a>
+      <a class="card" style="--c:var(--t4)" data-class="7" data-area="алгебра" data-kind="урок" data-terms="властивості рівнянь; корінь рівняння" href="rivniannia/terezy-obydvi-chastyny/"><b>Терези: роби з обома частинами однакове</b><span>Кожна дія йде на обидві чаші, корінь лишається той самий.</span></a>
     </div>
   </section>
 
   <section class="topic" id="funktsii" style="--c:var(--t6)">
     <h2>Функції й графіки</h2>
     <div class="cards">
-      <a class="card" style="--c:var(--t6)" data-class="7" data-area="алгебра" data-kind="урок" href="funktsii/yak-pratsiuie-hrafik/"><b>Як працює графік функції</b><span>Підставляєш x по одному, і з правила виходять точки, а з точок — лінія. Як перевірити, чи лежить точка на графіку.</span></a>
-      <a class="card" style="--c:var(--t6)" data-class="7 8 9 10 11" data-area="алгебра" data-kind="шпаргалка" href="funktsii/hrafiky/"><b>Графіки функцій</b><span>Усі графіки з 7 по 11 клас: пряма й системи, парабола, гіпербола, корені, квадратні нерівності, коло, тригонометрія, дотична, показникова й логарифмічна функції, інтеграл. Кожен графік рухається повзунками.</span></a>
+      <a class="card" style="--c:var(--t6)" data-class="7" data-area="алгебра" data-kind="урок" data-terms="функція; графік функції; аргумент функції; незалежна змінна; залежна змінна; значення функції; графічний метод розвʼязування рівнянь" href="funktsii/yak-pratsiuie-hrafik/"><b>Як працює графік функції</b><span>Підставляєш x по одному, і з правила виходять точки, а з точок — лінія. Як перевірити, чи лежить точка на графіку.</span></a>
+      <a class="card" style="--c:var(--t6)" data-class="7" data-area="алгебра" data-kind="урок" data-terms="функція, задана кількома формулами; кусково-задана функція; кускова функція; графік функції" href="funktsii/funktsiia-z-umovamy/"><b>Функція з умовами: «якщо x &lt; 3»</b><span>Кілька правил під однією дужкою: який рядок працює для твого x, як намалювати графік і де точка порожня.</span></a>
+      <a class="card" style="--c:var(--t6)" data-class="7 8 9 10 11" data-area="алгебра" data-kind="шпаргалка" data-terms="лінійна функція; пряма пропорційність; кутовий коефіцієнт; лінійне рівняння з двома змінними; графік рівняння; графічний метод розвʼязування системи; обернена пропорційність; гіпербола; парабола; квадратична функція; квадратна нерівність; нулі функції; зростання і спадання функції; область визначення функції; область значень функції; парна і непарна функції; перетворення графіків функцій; ступенева функція; тригонометричні функції; період функції; похідна; дотична до графіка функції; показникова функція; логарифмічна функція; первісна; визначений інтеграл" href="funktsii/hrafiky/"><b>Графіки функцій</b><span>Усі графіки з 7 по 11 клас: пряма й системи, парабола, гіпербола, корені, квадратні нерівності, коло, тригонометрія, дотична, показникова й логарифмічна функції, інтеграл. Кожен графік рухається повзунками.</span></a>
     </div>
   </section>
 
   <section class="topic" id="heometriia" style="--c:var(--t3)">
     <h2>Геометрія</h2>
     <div class="cards">
-      <a class="card" style="--c:var(--t3)" data-class="7" data-area="геометрія" data-kind="шпаргалка" href="heometriia/kuty/"><b>Кути</b><span>Назва кута, суміжні й вертикальні, кути при паралельних прямих і січній, сума кутів трикутника.</span></a>
-      <a class="card" style="--c:var(--t3)" data-class="7" data-area="геометрія" data-kind="урок" href="heometriia/oznaky-rivnosti/"><b>Ознаки рівності трикутників</b><span>Будуємо трикутник за трьома даними: коли він один-єдиний, а коли з тих самих даних виходять різні.</span></a>
-      <a class="card" style="--c:var(--t3)" data-class="8" data-area="геометрія" data-kind="шпаргалка" href="heometriia/trapetsiia/"><b>Шпаргалка з трапеції</b><span>Усе головне, з малюнками до кожного правила.</span></a>
+      <a class="card" style="--c:var(--t3)" data-class="7" data-area="геометрія" data-kind="шпаргалка" data-terms="кут; сторони кута; вершина кута; величина кута; суміжні кути; вертикальні кути; бісектриса кута; паралельні прямі; січна; внутрішні різносторонні кути; внутрішні односторонні кути; відповідні кути; сума кутів трикутника; зовнішній кут трикутника" href="heometriia/kuty/"><b>Кути</b><span>Назва кута, суміжні й вертикальні, кути при паралельних прямих і січній, сума кутів трикутника.</span></a>
+      <a class="card" style="--c:var(--t3)" data-class="7" data-area="геометрія" data-kind="урок" data-terms="рівні трикутники; перша ознака рівності трикутників; друга ознака рівності трикутників; третя ознака рівності трикутників" href="heometriia/oznaky-rivnosti/"><b>Ознаки рівності трикутників</b><span>Будуємо трикутник за трьома даними: коли він один-єдиний, а коли з тих самих даних виходять різні.</span></a>
+      <a class="card" style="--c:var(--t3)" data-class="8" data-area="геометрія" data-kind="шпаргалка" data-terms="трапеція; основи трапеції; бічні сторони трапеції; висота трапеції; середня лінія трапеції; рівнобічна трапеція; прямокутна трапеція; вписане коло; описане коло; площа трапеції; бісектриса кута трапеції" href="heometriia/trapetsiia/"><b>Шпаргалка з трапеції</b><span>Усе головне, з малюнками до кожного правила.</span></a>
       <a class="card ext" style="--c:var(--t3)" data-class="8 9" data-area="геометрія" data-kind="зовнішній сайт" href="https://acegikmo.com/trianglesolver" hreflang="en" target="_blank" rel="noopener noreferrer"><b>Розвʼязування трикутників ↗</b><span>Позначаєш, які сторони й кути відомі, і бачиш, чи розвʼязується трикутник і якими формулами: прямокутний трикутник, теореми синусів і косинусів.</span><small class="src">зовнішній сайт: acegikmo.com, англійською</small></a>
     </div>
   </section>
@@ -243,7 +250,7 @@ footer a{color:inherit}
   const topics=[...list.querySelectorAll('section.topic')].map(sec=>({id:sec.id,title:sec.querySelector('h2').textContent.trim(),c:sec.style.getPropertyValue('--c'),offMap:sec.dataset.map==='off',
     cards:[...sec.querySelectorAll('a.card')].map(a=>({href:a.getAttribute('href'),abs:new URL(a.getAttribute('href'),location.href).href,
       title:a.querySelector('b').textContent.replace('↗','').trim(),desc:(a.querySelector(':scope > span')||{}).textContent||'',
-      cls:a.dataset.class.split(' '),area:a.dataset.area,kind:a.dataset.kind.split(','),ext:a.classList.contains('ext'),
+      terms:(a.dataset.terms||'').split(';').map(t=>t.trim()).filter(Boolean),cls:a.dataset.class.split(' '),area:a.dataset.area,kind:a.dataset.kind.split(','),ext:a.classList.contains('ext'),
       c:sec.style.getPropertyValue('--c'),topic:sec.querySelector('h2').textContent.trim()}))}));
   const all=topics.flatMap(t=>t.cards);
   // a section marked data-map="off" (useful outside sites) is a card group, not a metro line
@@ -261,7 +268,19 @@ footer a{color:inherit}
   const save=()=>{try{localStorage.setItem('menu-view',JSON.stringify({group:st.group,sel:st.sel}));}catch(e){}};
   let query='', pick=null;
 
-  const pass=c=>(!st.sel.length||c.cls.some(g=>st.sel.includes(g)))&&(!query||(c.title+' '+c.desc+' '+c.topic).toLowerCase().includes(query));
+  /* search: the card's own words or a textbook term from data-terms. Endings are forgiven («суміжних кутів» finds
+     «суміжні кути»), and so is the spelling «степінь» of the textbook */
+  const norm=t=>t.toLowerCase().replace(/['’ʼ`]/g,'').replace(/ст[еу]п[еі]н/g,'ступен');
+  const words=t=>norm(t).match(/[\p{L}\p{N}]+/gu)||[];
+  const stem=w=>w.length>=8?w.slice(0,-3):w.length>=5?w.slice(0,-2):w.length>=4?w.slice(0,-1):w;
+  const same=(q,w)=>w.startsWith(q)||(q.length>3&&w.startsWith(stem(q)));
+  const hits=t=>{const ws=words(t),qs=words(query);return qs.length>0&&qs.every(q=>ws.some(w=>same(q,w)));};
+  const termHits=c=>query?c.terms.filter(hits):[];
+  const found=c=>{if(!query)return true;const t=c.title+' '+c.desc+' '+c.topic;return t.toLowerCase().includes(query)||hits(t)||termHits(c).length>0;};
+  const mark=t=>{if(!query)return esc(t);const qs=words(query);
+    return t.split(/([\p{L}\p{N}'’ʼ`]+)/u).map((p,i)=>i%2&&words(p).some(w=>qs.some(q=>same(q,w)))?`<mark>${esc(p)}</mark>`:esc(p)).join('');};
+  const termLine=c=>{const h=termHits(c);return h.length?`<span class="terms">Тут є: ${h.slice(0,3).map(mark).join(' · ')}</span>`:'';};
+  const pass=c=>(!st.sel.length||c.cls.some(g=>st.sel.includes(g)))&&found(c);
   const gl=c=>{const g=c.cls.map(Number);return g.length>1&&g[g.length-1]-g[0]===g.length-1?g[0]+'–'+g[g.length-1]+' кл.':c.cls.join(', ')+' кл.';};
   const tags=c=>`<span class="tags"><i class="g">${gl(c)}</i>${c.kind.map(k=>`<i class="${k==='зовнішній сайт'?'x':''}">${k==='зовнішній сайт'?'↗ зовнішній сайт':k}</i>`).join('')}<i>${c.area}</i></span>`;
   const link=(c,inner,cls)=>`<a class="${cls}" href="${esc(c.href)}"${c.ext?' target="_blank" rel="noopener noreferrer"':''} style="--c:${c.c}">${inner}</a>`;
@@ -285,7 +304,7 @@ footer a{color:inherit}
     else groups=topics.map(t=>({title:t.title,c:t.c,cards:cs.filter(c=>c.topic===t.title)}));
     groups=groups.filter(g=>g.cards.length);
     $('cardsView').innerHTML=groups.map(g=>`<div class="group"><h2 style="--c:${g.c}">${esc(g.title)}</h2><div class="grid">`+
-      g.cards.map(c=>link(c,`<b>${esc(c.title)}${c.ext?' ↗':''}</b><span class="desc">${esc(c.desc)}</span>${tags(c)}`,'mcard')).join('')+'</div></div>').join('');
+      g.cards.map(c=>link(c,`<b>${mark(c.title)}${c.ext?' ↗':''}</b>${termLine(c)}<span class="desc">${mark(c.desc)}</span>${tags(c)}`,'mcard')).join('')+'</div></div>').join('');
     $('empty').hidden=cs.length>0;
   }
 
@@ -496,7 +515,7 @@ footer a{color:inherit}
   const pathOf=(V,i=0,j=V.length-1)=>'M'+V.slice(i,j+1).map(p=>`${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L');
   function drawMap(){
     const {pos,lines,onLines,rows,rowY,W,H,EX}=built;
-    const route=pick?new Set([pick,...anc(pick)]):null, match=new Set(mall.filter(c=>!query||(c.title+' '+c.desc+' '+c.topic).toLowerCase().includes(query)).map(c=>c.abs)), filtering=!!query;
+    const route=pick?new Set([pick,...anc(pick)]):null, match=new Set(all.filter(found).map(c=>c.abs)), filtering=!!query;
     const lit=h=>route?route.has(h):(filtering?match.has(h):true);
     let g='';
     rows.forEach((r,i)=>{if(rowY[i]==null)return;g+=`<line class="gl" x1="0" y1="${rowY[i]-30}" x2="${W}" y2="${rowY[i]-30}"/><text class="gt" x="6" y="${rowY[i]-14}">${r} кл.</text>`;});
@@ -527,7 +546,7 @@ footer a{color:inherit}
       const before=[...anc(pick)].map(h=>all.find(x=>x.abs===h)).sort((a,b)=>dp(a.abs)-dp(b.abs)||gOf(a)-gOf(b));
       const via=c.ext?[]:(onLines[pick]||[]).map(i=>lines[i].t.title);
       card=`<button type="button" class="grab" aria-label="Розгорнути або згорнути картку"></button><div class="scard" style="--c:${c.c}"><button type="button" class="close" aria-label="Закрити">×</button>`+
-        `<div class="head"><b>${esc(c.title)}${c.ext?' ↗':''}</b>${link(c,'Відкрити →','go')}</div><div class="more"><span class="desc">${esc(c.desc)}</span>${tags(c)}`+
+        `<div class="head"><b>${esc(c.title)}${c.ext?' ↗':''}</b>${link(c,'Відкрити →','go')}</div><div class="more">${termLine(c)}<span class="desc">${esc(c.desc)}</span>${tags(c)}`+
         (via.length>1?`<span class="route">Пересадка: ${via.map(esc).join(' · ')}</span>`:'')+
         `<span class="route">${c.ext?'Корисний сторонній сайт — відкриється в новій вкладці.':before.length?'Маршрут: '+before.map(b=>`<a href="${esc(b.href)}">${esc(b.title)}</a>`).join(' → ')+' → <b>сюди</b>':'Кінцева: тут нічого не треба знати наперед — звідси можна починати.'}</span>`+
         '</div></div>';}
@@ -538,6 +557,7 @@ footer a{color:inherit}
     const x=sheet.querySelector('.close'); if(x) x.onclick=()=>choose(null);
     const grip=sheet.querySelector('.grab'); if(grip) grip.onclick=()=>{if(!sheet.dataset.dragged)sheet.classList.toggle('peek');};
     $('empty').hidden=true;
+    drawResults();
   }
   /* picking a station adds one history entry, so the phone's «back» first closes the card;
      closing the card in any other way takes that entry back */
@@ -640,12 +660,20 @@ footer a{color:inherit}
   $('zout').onclick=()=>zoomBy(1/1.4);
   $('zfit').onclick=()=>{const c={...cam};fit(true);const to={...cam};Object.assign(cam,c);apply();glide(to,320);};
 
+  // on the map a found station may be off the screen or its name may not show why it matched: a short list says it
+  function drawResults(){
+    const box=$('results'),on=st.view==='map'&&!!query&&!pick;box.hidden=!on;if(!on)return;
+    const rank=c=>hits(c.title)?0:termHits(c).length?1:2, cs=all.filter(found).sort((a,b)=>rank(a)-rank(b));
+    box.innerHTML=cs.length?cs.map((c,i)=>`<button type="button" data-i="${i}" style="--c:${c.c}"><b>${mark(c.title)}${c.ext?' ↗':''}</b>${termLine(c)}</button>`).join(''):'<p class="empty">Нічого не знайшлося.</p>';
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('q').blur();choose(cs[+b.dataset.i].abs);});
+  }
+
   /* ---------- switching ---------- */
   async function draw(){
     drawControls();
     $('cardsView').hidden=st.view!=='cards'; $('mapView').hidden=st.view!=='map';
     const wasMap=document.body.classList.contains('mapmode'); document.body.classList.toggle('mapmode',st.view==='map');
-    if(st.view==='cards'){drawCards();return;}
+    if(st.view==='cards'){drawCards();drawResults();return;}
     if(!built){$('cam').innerHTML='<text x="20" y="40" class="gt">Будую мапу…</text>';await loadNeeds();if(document.fonts)await document.fonts.ready;built=layout();drawMap();fit(false);}
     else{drawMap(); if(!wasMap) fit(false);}
   }

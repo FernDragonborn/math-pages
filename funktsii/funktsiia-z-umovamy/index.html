@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Функція з умовами: що означає «якщо x &lt; 3»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/lesson.css">
+<script src="/assets/theme.js"></script>
+<style>
+/* marks of this page (docs/internals/colours.md): x and the conditions on it — mark-1; y and the graph — mark-3.
+   The rows are not told apart by colour: the graph they make is one. */
+.cx{color:var(--mark-1);font-weight:700}
+.cy{color:var(--mark-3);font-weight:700}
+.yes{color:var(--mark-3);font-weight:700}
+.nope{color:var(--ink-soft);font-weight:700}
+.fnbox{font:700 18px/1.5 var(--font-mono);margin:12px 0;white-space:nowrap;overflow-x:auto}
+.sys.pw{display:inline-grid;grid-template-columns:auto auto}
+.sys.pw > span{display:contents}
+.pw i{font-style:normal;padding:1px 6px;transition:opacity .15s}
+.pw i:first-child{border-radius:5px 0 0 5px}
+.pw i:last-child{border-radius:0 5px 5px 0}
+.pw small{font:500 14px var(--font-body);color:var(--ink-soft)}
+.pw .off i{opacity:.38}
+.pw .on i{background:var(--mark-3-wash)}
+.pw .ask i{background:var(--pen-wash)}
+.deriv .ln{font-size:16px;padding:5px 0}
+.palette.fns{grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}
+.fns .chip{overflow:hidden}
+.fns .chip span{font-size:14px;line-height:1.5}
+.fns .chip .sys small{font-size:12px}
+.fns .pw i{padding:0 4px 0 0}
+.steppers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px;margin:8px 0}
+.steppers .lead{grid-column:1/-1;margin:0}
+.steppers[hidden]{display:none}
+.steppers label{display:flex;align-items:center;gap:8px;font:600 15px var(--font-mono);color:var(--ink-soft)}
+.axis{display:block;width:100%;max-width:520px;height:auto;margin:10px auto 0}
+.axis .ln0{stroke:var(--ink-soft);stroke-width:1.5}
+.axis .ah{fill:var(--ink-soft)}
+.axis .tk{font:500 11px var(--font-mono);fill:var(--ink-soft);text-anchor:middle}
+.axis .ok{stroke:var(--mark-1);stroke-width:6;stroke-linecap:butt}
+.axis .okh{fill:var(--mark-1)}
+.axis .in{fill:var(--mark-1);stroke:var(--card);stroke-width:2}
+.axis .out{fill:var(--card);stroke:var(--mark-1);stroke-width:3}
+.axis .me{fill:var(--ink)}
+.axis .ml{font:700 14px var(--font-mono);fill:var(--ink);text-anchor:middle}
+.plot .l1{stroke:var(--ink-soft);stroke-width:2;stroke-dasharray:7 5}
+.plot .pc{stroke:var(--mark-3);stroke-width:3}
+.plot .two{fill:var(--mark-1);stroke:var(--card);stroke-width:2}
+.plot .vx{stroke:var(--mark-1);stroke-width:1.8;stroke-dasharray:5 4}
+.out{font-size:16px;margin:8px 0}
+.out .m{white-space:normal}
+#pits .pit .expr{font-size:18px}
+#pit3 .steps{white-space:normal}
+/* the longest line of the page has to fit 360 px */
+@media (max-width:480px){#fn6{font-size:13.5px}#fn6 small{font-size:12px}#fn6 .pw i{padding:1px 3px}}
+#edge output{color:var(--mark-1)}
+.ownbox output{color:var(--ink)}
+.pickbox.opts .chip{font:600 14px var(--font-body)}
+details .pw{font:600 17px/1.5 var(--font-mono)}
+summary{font-size:17px}
+</style>
+</head>
+<body>
+<nav class="site-bar" aria-label="Навігація сайту">
+  <a class="site-home" href="/">← Усі теми</a>
+  <button class="site-theme" id="site-theme" type="button" aria-label="Перемкнути тему"></button>
+</nav>
+<div class="wrap">
+
+<header>
+  <h1>Функція з умовами: що означає «якщо x &lt; 3»</h1>
+  <p class="sub">Буває, що правило одне для одних x і інше для решти. Умова після слова «якщо» каже, яке правило брати.</p>
+  <p class="needs"><b>Щоб зрозуміти цю тему, треба знати:</b> <a href="/funktsii/yak-pratsiuie-hrafik/">Як працює графік функції</a> <a href="/rivniannia/systemy-rivnian/">Системи лінійних рівнянь</a> <i>порівняння відʼємних чисел, 6 клас</i></p>
+</header>
+
+<section>
+  <h2><span class="num">1</span>«Якщо x &lt; 3» — це запитання</h2>
+  <p>Умова питає про <span class="cx">x</span>: підходить він чи ні? Відповідь завжди «так» або «ні».</p>
+  <p>Обери умову й рухай x.</p>
+  <div id="sign"></div>
+  <div class="row"><span class="lbl">межа</span><span class="stepper" id="edge"><button type="button" aria-label="Зменшити межу">−</button><output></output><button type="button" aria-label="Збільшити межу">+</button></span></div>
+  <svg class="axis" id="axis" aria-hidden="true"></svg>
+  <label class="ctl"><span class="cx" id="xOut"></span><input type="range" id="x1" min="-7" max="7" step="0.5" value="2" aria-label="Значення x"></label>
+  <div class="out" id="ans1" aria-live="polite"></div>
+  <p class="muted">Синє на осі — усі x, які підходять. Зафарбована точка — межа входить, порожня — ні.</p>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Який рядок працює</h2>
+  <p>Фігурна дужка збирає кілька рядків. У кожному — правило для <span class="cy">y</span> і умова для <span class="cx">x</span>. Для кожного x працює <b>тільки один</b> рядок.</p>
+  <div class="pickbox"></div>
+  <div class="steppers ownbox" hidden></div>
+  <p class="lbl">Який x підставляємо:</p>
+  <div id="xs"></div>
+  <div class="custom" style="margin-top:10px">
+    <label for="ownx">або свій x:</label>
+    <input id="ownx" type="text" inputmode="decimal" maxlength="8" autocomplete="off" spellcheck="false" placeholder="напр. 2,5 або −4">
+  </div>
+  <div class="hint" id="ownHint" aria-live="polite"></div>
+  <div class="fnbox" id="fn2"></div>
+  <div class="deriv" id="deriv2" aria-live="polite"></div>
+  <div class="row">
+    <button class="btn main" type="button" id="next2">Перевірити →</button>
+    <button class="btn" type="button" id="reset2">Згорнути назад</button>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">3</span>Малюємо графік</h2>
+  <p>Беремо рядки по одному: спершу вся пряма, потім умова лишає від неї шматок.</p>
+  <div class="pickbox"></div>
+  <div class="steppers ownbox" hidden></div>
+  <div class="fnbox" id="fn3"></div>
+  <svg class="plot" id="plot3" aria-hidden="true"></svg>
+  <div class="row">
+    <button class="btn main" type="button" id="next3">Малювати →</button>
+    <button class="btn" type="button" id="reset3">Згорнути назад</button>
+  </div>
+  <div class="deriv" id="deriv3" aria-live="polite"></div>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Та сама дужка, а зміст інший</h2>
+  <p>Дужку ставлять і в системі рівнянь. Прямі тут ті самі — перемкни й рухай x.</p>
+  <div id="kind"></div>
+  <div class="fnbox" id="fn4"></div>
+  <svg class="plot" id="plot4" aria-hidden="true"></svg>
+  <label class="ctl"><span class="cx" id="x4Out"></span><input type="range" id="x4" min="0" max="6" step="1" value="1" aria-label="Значення x"></label>
+  <div class="out" id="out4" aria-live="polite"></div>
+  <div class="out" id="sum4"></div>
+</section>
+
+<section id="pits">
+  <h2><span class="num">5</span>Де помиляються</h2>
+  <p>Ось функція з розривом:</p>
+  <div class="fnbox" id="fn5"></div>
+  <p>Перша пастка: намалювати обидві прямі цілком.</p>
+  <div class="pit" id="pit1"><div class="pit-head"><button type="button" class="switch" aria-pressed="false"></button></div><svg class="plot" id="plotP1" aria-hidden="true"></svg><p class="why"></p></div>
+  <p style="margin-top:16px">Друга: зафарбувати на межі обидві точки.</p>
+  <div class="pit" id="pit2"><div class="pit-head"><button type="button" class="switch" aria-pressed="false"></button></div><svg class="plot" id="plotP2" aria-hidden="true"></svg><p class="why"></p></div>
+  <p style="margin-top:16px">Третя: на межі взяти не той рядок.</p>
+  <div id="pit3"></div>
+  <div class="warn"><b>Звідси правило:</b> спершу умова, потім обчислення. Від кожної прямої лишається тільки те, що дозволяє її умова. Знак з рискою (≤ або ≥) — точка зафарбована, без риски — порожня.</div>
+</section>
+
+<section>
+  <h2><span class="num">6</span>Навіщо це: ціна поїздки</h2>
+  <p>Таксі бере 90 грн за поїздку до 3 км. За кожен кілометр понад 3 — ще 20 грн. Одним правилом цього не запишеш, а з умовами — просто.</p>
+  <div class="fnbox" id="fn6"></div>
+  <label class="ctl"><span class="cx" id="kmOut"></span><input type="range" id="km" min="0.5" max="10" step="0.5" value="2" aria-label="Відстань у кілометрах"></label>
+  <div class="out" id="out6" aria-live="polite"></div>
+</section>
+
+<section>
+  <h2><span class="num">7</span>Перевір себе</h2>
+  <p class="muted">Усі питання — про цю функцію. Спершу відповідай сам, потім відкривай.</p>
+  <div class="fnbox" id="fn7"></div>
+  <details><summary>Чому дорівнює y при x = −3?</summary><div class="ans">−3 менше від −1, тож працює перший рядок: <span class="m">y = −3 + 4 = 1</span>.</div></details>
+  <details><summary>Чому дорівнює y при x = −1?</summary><div class="ans">−1 не менше від −1, перший рядок не працює. −1 ≥ −1 — так, працює другий: <span class="m">y = 2·(−1) = −2</span>.</div></details>
+  <details><summary>Яка точка на кінці першого шматка?</summary><div class="ans">Порожня: знак без риски, −1 не входить. Її місце — <span class="m">(−1; 3)</span>, бо <span class="m">−1 + 4 = 3</span>.</div></details>
+  <details><summary>Це суцільна лінія чи з розривом?</summary><div class="ans">З розривом: на межі перший рядок веде до 3, а другий починається з −2.</div></details>
+  <details><summary>Чи лежить на графіку точка (2; 6)?</summary><div class="ans">2 ≥ −1, працює другий рядок: <span class="m">y = 2·2 = 4</span>. <b>Ні</b>: 6 дав би перший рядок, але його умова для 2 не виконується.</div></details>
+</section>
+
+<div class="rule">
+  <b>Коротко:</b><br>
+  «Якщо x &lt; 3» — запитання про x: так чи ні.<br>
+  Для кожного x працює один рядок — той, чия умова виконується.<br>
+  Графік: від кожної прямої — лише шматок, який дозволяє умова.<br>
+  На межі: ≤ і ≥ — зафарбована точка, &lt; і &gt; — порожня.<br>
+  У системі рівнянь рядки діють разом, а тут — по черзі.<br><br>
+  Основи — <a href="../yak-pratsiuie-hrafik/">«Як працює графік функції»</a>; інша дужка — <a href="/rivniannia/systemy-rivnian/">«Системи лінійних рівнянь»</a>; вигляд інших графіків — <a href="../hrafiky/">шпаргалка «Графіки функцій»</a>.
+</div>
+
+</div>
+<script src="/assets/lesson.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id), M=L.MINUS, NS='http://www.w3.org/2000/svg', INF=Infinity;
+const fmt=v=>L.fmt(v===0?0:v), par=v=>v<0?`(${fmt(v)})`:fmt(v);
+const X_=t=>`<span class="cx">${t}</span>`, Y_=t=>`<span class="cy">${t}</span>`;
+
+/* ---------- a row: y = kx + b on an interval; li/hi — whether the ends are included ---------- */
+const row=(k,b,lo,loIn,hi,hiIn)=>({k,b,lo,loIn,hi,hiIn});
+const val=(r,x)=>r.k*x+r.b;
+const fits=(r,x)=>(r.loIn?x>=r.lo:x>r.lo)&&(r.hiIn?x<=r.hi:x<r.hi);
+// the right side with anything in place of x: "7 − x", "2·(−1) + 3"
+function expr(r,t='x'){
+  if(!r.k)return fmt(r.b);
+  const a=Math.abs(r.k),num=t!=='x',s=num?par(t):'x',first=num&&r.k===1?fmt(t):s,kx=a===1?s:fmt(a)+(num?'·':'')+s;
+  if(r.k<0&&r.b>0)return `${fmt(r.b)} ${M} ${kx}`;
+  return (r.k<0?M:'')+(r.k===1?first:kx)+(r.b?` ${r.b<0?M:'+'} ${fmt(Math.abs(r.b))}`:'');
+}
+const LT={true:'≤',false:'&lt;'}, GT={true:'≥',false:'&gt;'};
+// the condition with anything in place of x
+function cond(r,t='x'){
+  if(r.lo===-INF)return `${t} ${LT[r.hiIn]} ${fmt(r.hi)}`;
+  if(r.hi===INF)return `${t} ${GT[r.loIn]} ${fmt(r.lo)}`;
+  return `${fmt(r.lo)} ${LT[r.loIn]} ${t} ${LT[r.hiIn]} ${fmt(r.hi)}`;
+}
+const brace=(rows,state=[])=>`y = <span class="sys pw">${rows.map((r,i)=>`<span class="${state[i]||''}"><i>${r.text||expr(r)},</i><i><small>якщо</small> ${X_(cond(r))}</i></span>`).join('')}</span>`;
+
+// why x passes the condition or does not, in words
+function whyCond(r,x){
+  const s=fmt(x),left=r.lo!==-INF,bad=!fits(r,x);
+  if(bad){
+    if(left&&x===r.lo)return `${s} — сама межа, а знак без риски: межа не входить.`;
+    if(r.hi!==INF&&x===r.hi)return `${s} не менше від ${fmt(r.hi)}: вони рівні, а знак без риски, тож межа не входить.`;
+    return left&&x<r.lo?`${s} менше від ${fmt(r.lo)}, а треба ${r.loIn?'не менше':'більше'}.`:`${s} більше від ${fmt(r.hi)}, а треба ${r.hiIn?'не більше':'менше'}.`;
+  }
+  if(left&&x===r.lo||r.hi!==INF&&x===r.hi)return `${s} — сама межа, а риска під знаком означає «або дорівнює»: межа входить.`;
+  if(left&&r.hi!==INF)return `${s} лежить між ${fmt(r.lo)} і ${fmt(r.hi)}.`;
+  return left?`${s} справді більше від ${fmt(r.lo)}.`:`${s} справді менше від ${fmt(r.hi)}.`;
+}
+
+/* ---------- 1: a condition on the axis ---------- */
+let mode='lt',edge=3;
+const rowOf=m=>({lt:row(0,0,-INF,false,edge,false),le:row(0,0,-INF,false,edge,true),gt:row(0,0,edge,false,INF,false),
+  ge:row(0,0,edge,true,INF,false),two:row(0,0,edge-4,true,edge,false)})[m];
+const READ=()=>({lt:`«x менше від ${fmt(edge)}»`,le:`«x менше від ${fmt(edge)} або дорівнює ${fmt(edge)}»`,gt:`«x більше від ${fmt(edge)}»`,
+  ge:`«x більше від ${fmt(edge)} або дорівнює ${fmt(edge)}»`,two:`«x від ${fmt(edge-4)} до ${fmt(edge)}, ${fmt(edge-4)} входить, а ${fmt(edge)} — ні»`})[mode];
+function signs(){L.chips($('sign'),['lt','le','gt','ge','two'].map(m=>({v:m,label:cond(rowOf(m))})),mode,v=>{mode=v;signs();drawAxis()})}
+function drawAxis(){
+  const svg=$('axis'),U=20,P=24,Y=56,X=x=>P+(x+7)*U,r=rowOf(mode),x=+$('x1').value;
+  svg.setAttribute('viewBox',`0 0 ${P*2+14*U} 90`);svg.replaceChildren();
+  const el=(t,a,txt)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(txt!=null)n.textContent=txt;svg.appendChild(n)};
+  const x0=X(-7)-14,x9=X(7)+14;
+  el('line',{x1:x0,y1:Y,x2:x9,y2:Y,class:'ln0'});
+  for(let i=-7;i<=7;i++){el('line',{x1:X(i),y1:Y-4,x2:X(i),y2:Y+4,class:'ln0'});el('text',{x:X(i),y:Y+24,class:'tk'},fmt(i))}
+  const a=r.lo===-INF?x0:X(r.lo),b=r.hi===INF?x9:X(r.hi);
+  el('line',{x1:a,y1:Y,x2:b,y2:Y,class:'ok'});
+  if(r.hi===INF)el('path',{d:`M${x9+9} ${Y}l-11 -7v14z`,class:'okh'});else el('path',{d:`M${x9+7} ${Y}l-8 -4v8z`,class:'ah'});
+  if(r.lo===-INF)el('path',{d:`M${x0-9} ${Y}l11 -7v14z`,class:'okh'});
+  if(r.lo!==-INF)el('circle',{cx:a,cy:Y,r:7,class:r.loIn?'in':'out'});
+  if(r.hi!==INF)el('circle',{cx:b,cy:Y,r:7,class:r.hiIn?'in':'out'});
+  el('path',{d:`M${X(x)} ${Y-11}l-7 -12h14z`,class:'me'});
+  el('text',{x:X(x),y:Y-29,class:'ml'},'x = '+fmt(x));
+  $('xOut').textContent='x = '+fmt(x);
+  const ok=fits(r,x);
+  $('ans1').innerHTML=`Читається: ${READ()}.<br><span class="m">${cond(r,X_(fmt(x)))}?</span> <span class="${ok?'yes':'nope'}">${ok?'Так':'Ні'}.</span> ${whyCond(r,x)}`;
+}
+L.stepper($('edge'),{min:-3,max:5,get:()=>edge,set:v=>{edge=v;signs();drawAxis()}});
+$('x1').addEventListener('input',drawAxis);
+signs();drawAxis();
+
+/* ---------- 2, 3: the chosen function ---------- */
+const own={k1:1,b1:2,k2:-2,b2:3,a:0,s:'lt'};
+const ownRows=()=>{const le=own.s==='le';return [row(own.k1,own.b1,-INF,false,own.a,le),row(own.k2,own.b2,own.a,!le,INF,false)]};
+const FN=[
+  {sub:'шматки сходяться',rows:()=>[row(1,1,-INF,false,3,false),row(-1,7,3,true,INF,false)]},
+  {sub:'розрив',rows:()=>[row(1,3,-INF,false,1,true),row(2,-4,1,false,INF,false)]},
+  {sub:'одне правило — стале',rows:()=>[row(0,-2,-INF,false,-1,false),row(2,0,-1,true,INF,false)]},
+  {sub:'три умови',rows:()=>[row(1,5,-INF,false,-2,false),row(0,3,-2,true,2,true),row(1,-2,2,false,INF,false)]},
+  {sub:'своя функція',own:1,rows:ownRows}
+];
+let fi=0,x2=3,st2=1,st3=1;
+const R=()=>FN[fi].rows(), edges=()=>R().slice(0,-1).map(r=>r.hi);
+
+function stages2(){
+  const S=[{lines:[X_('x = '+fmt(x2))],text:`Не обчислюємо одразу: спершу дивимось на умови, рядок за рядком.`,state:[]}],rows=R(),state=[];
+  for(let i=0;i<rows.length;i++){const r=rows[i],ok=fits(r,x2);
+    if(!ok){state[i]='off';S.push({lines:[`${cond(r,X_(fmt(x2)))}? <span class="nope">ні</span>`],text:`${whyCond(r,x2)} Цей рядок пропускаємо, його правило для нашого x не працює.`,state:[...state]});continue}
+    state[i]='on';
+    S.push({lines:[`${cond(r,X_(fmt(x2)))}? <span class="yes">так</span>`],text:`${whyCond(r,x2)} Працює цей рядок.`,state:[...state]});
+    const y=val(r,x2),end=rows.map((_,j)=>j===i?'on':'off');
+    S.push({lines:[`y = ${r.k?expr(r,x2)+' = ':''}${Y_(fmt(y))}`],text:`${r.k?'Підставляємо x у правило цього рядка.':`Правило стале: хоч який x, у цьому рядку y дорівнює ${fmt(y)}.`} Точка графіка — (${X_(fmt(x2))}; ${Y_(fmt(y))}). ${i<rows.length-1?'Решту рядків не чіпаємо: двох умов один x не проходить.':'Інші рядки тут ні до чого.'}`,state:end});
+    break}
+  return S;
+}
+const D2=L.derivation({box:$('deriv2'),next:$('next2'),reset:$('reset2'),stages:stages2,first:'Перевірити →',more:'Далі →',mark:''});
+const draw2=()=>{$('fn2').innerHTML=brace(R(),stages2()[st2-1].state)};
+// L.derivation keeps its stage to itself; the pictures follow the same presses
+$('next2').addEventListener('click',()=>{st2=Math.min(st2+1,stages2().length);draw2()});
+$('reset2').addEventListener('click',()=>{st2=1;draw2()});
+function to2(){st2=1;D2.toStart();draw2()}
+function drawXs(){
+  const list=[...new Set(edges().flatMap(c=>[c-1,c,c+1]))].sort((a,b)=>a-b);
+  L.chips($('xs'),list.map(v=>({v,label:fmt(v)})),x2,v=>{x2=v;$('ownx').value='';$('ownHint').textContent='';drawXs();to2()});
+}
+$('ownx').addEventListener('input',()=>{
+  const raw=$('ownx').value.trim().replace(/\s+/g,'').replace(/[−–]/g,'-').replace(',','.');
+  if(!raw){$('ownHint').textContent='';return}
+  if(!/^-?\d+(\.\d+)?$/.test(raw)){$('ownHint').textContent='Тут потрібне число, наприклад 2,5 або −4.';return}
+  $('ownHint').textContent='';x2=parseFloat(raw)||0;drawXs();to2();
+});
+
+const BOX={xmin:-6,xmax:6,ymin:-7,ymax:7,U:20};
+const inBox=(x,y)=>Math.abs(x)<=6&&Math.abs(y)<=7;
+// two points to draw a line by: inside its condition when that is on the picture
+function twoPoints(r){
+  const all=[];for(let x=-5;x<=5;x++)if(inBox(x,val(r,x)))all.push(x);
+  const strict=all.filter(x=>fits(r,x)&&x!==r.lo&&x!==r.hi),from=strict.length>1?strict:all;
+  const a=[...from].sort((p,q)=>Math.abs(p)-Math.abs(q))[0];
+  const b=from.filter(x=>x!==a).sort((p,q)=>Math.abs(Math.abs(p-a)-2)-Math.abs(Math.abs(q-a)-2)||Math.abs(p)-Math.abs(q))[0];
+  return [a,b].sort((p,q)=>p-q);
+}
+const ends=r=>[[r.lo,r.loIn],[r.hi,r.hiIn]].filter(([c])=>isFinite(c));
+function keep(r){
+  if(r.lo===-INF)return `лівіше від ${fmt(r.hi)}`;
+  if(r.hi===INF)return `правіше від ${fmt(r.lo)}`;
+  return `між ${fmt(r.lo)} і ${fmt(r.hi)}`;
+}
+function stages3(){
+  const rows=R(),n=rows.length,upto=i=>rows.map((_,j)=>j).filter(j=>j<=i);
+  const st=i=>rows.map((_,j)=>j===i?'ask':'off');
+  const ORD=['Перший','Другий','Третій'];
+  const S=[{lines:[],text:`Рядків ${n===2?'два':'три'}, тож графік складеться з ${n===2?'двох':'трьох'} шматків.`,d:{cut:[],dots:[]},state:[]}];
+  rows.forEach((r,i)=>{
+    const pts=r.k?twoPoints(r).map(x=>[x,val(r,x)]):[];
+    S.push({lines:[`${ORD[i]} рядок: y = ${expr(r)}`,...pts.map(([x,y])=>`${X_('x = '+fmt(x))}: y = ${expr(r,x)} = ${Y_(fmt(y))}`)],
+      text:r.k?'Про умову поки забуваємо й проводимо всю пряму. Для неї вистачає двох точок.':`Про умову поки забуваємо. Тут y завжди ${fmt(r.b)}, тож пряма горизонтальна.`,
+      d:{cut:upto(i-1),dots:upto(i-1),full:r,pts},state:st(i)});
+    S.push({lines:[`умова: ${X_(cond(r))}`],text:`Тепер умова. Вона дозволяє x ${keep(r)} — це синя смуга. Лишаємо шматок прямої на ній, решту стираємо.`,d:{cut:upto(i),dots:upto(i-1),band:r},state:st(i)});
+    const E=ends(r);
+    S.push({lines:E.map(([c,inn])=>`${X_('x = '+fmt(c))}: y = ${r.k?expr(r,c)+' = ':''}${Y_(fmt(val(r,c)))} ${inn?'● входить':'○ не входить'}`),
+      text:E.length>1&&E[0][1]===E[1][1]?(E[0][1]?'Обидві межі входять: знаки з рискою. Обидві точки зафарбовані.':'Обидві межі не входять: знаки без риски. Обидві точки порожні.'):
+        E.map(([c,inn])=>inn?`Знак з рискою: ${fmt(c)} входить, точка зафарбована.`:`Знак без риски: ${fmt(c)} не входить, точка порожня. Шматок підходить до неї впритул, але саме її не має.`).join(' '),
+      d:{cut:upto(i),dots:upto(i),band:r},state:st(i)});
+  });
+  const join=edges().map((c,i)=>{const a=val(rows[i],c),b=val(rows[i+1],c);
+    return a===b?`При x = ${fmt(c)} шматки сходяться: зафарбована точка лягла на порожню, і лінія суцільна.`:
+      `При x = ${fmt(c)} — розрив: шматки закінчуються на різній висоті. Вертикаллю їх не зʼєднуємо, бо тоді одному x відповідало б багато y.`});
+  const off=rows.flatMap(r=>ends(r)).length&&rows.some(r=>ends(r).some(([c])=>!inBox(c,val(r,c))));
+  S.push({lines:['графік готовий'],text:join.join(' ')+(off?' Одна з межових точок — за краєм малюнка.':'')+' Усе разом — один графік однієї функції.',d:{cut:upto(n-1),dots:upto(n-1)},state:[]});
+  return S;
+}
+function pieces(P,rows,cut,dots){
+  cut.forEach(i=>{const r=rows[i],a=Math.max(r.lo,-9),b=Math.min(r.hi,9);P.seg(a,val(r,a),b,val(r,b),'pc')});
+  const all=dots.flatMap(i=>ends(rows[i]).map(([c,inn])=>({x:c,y:val(rows[i],c),inn})));
+  // hollow first: where the pieces meet, the filled point covers the hollow one
+  all.sort((p,q)=>p.inn-q.inn).forEach(p=>P.dot(p.x,p.y,p.inn?'end':'hole',p.inn?6.5:5));
+}
+const D3=L.derivation({box:$('deriv3'),next:$('next3'),reset:$('reset3'),stages:stages3,first:'Малювати →',more:'Далі →',mark:''});
+function draw3(){
+  const s=stages3()[st3-1],d=s.d,rows=R(),P=L.plot($('plot3'),BOX);
+  $('fn3').innerHTML=brace(rows,s.state);
+  if(d.band)P.band(d.band.lo,d.band.hi);
+  if(d.full)P.seg(-9,val(d.full,-9),9,val(d.full,9),'l1');
+  pieces(P,rows,d.cut,d.dots);
+  (d.pts||[]).forEach(([x,y])=>P.dot(x,y,'now',5.5));
+}
+$('next3').addEventListener('click',()=>{st3=Math.min(st3+1,stages3().length);draw3()});
+$('reset3').addEventListener('click',()=>{st3=1;draw3()});
+function to3(){st3=1;D3.toStart();draw3()}
+
+const picks=[...document.querySelectorAll('.pickbox')], owns=[...document.querySelectorAll('.ownbox')];
+function picker(){
+  picks.forEach((p,n)=>{p.classList.toggle('fns',!n);L.chips(p,FN.map((F,i)=>n?{v:i,label:F.sub}:{v:i,sub:F.sub,label:F.own?'обери числа сам':brace(F.rows()).replace('y = ','')}),fi,v=>{fi=v;fresh();picker()})});
+  owns.forEach(o=>o.hidden=!FN[fi].own);
+}
+function fresh(){x2=edges()[0];$('ownx').value='';$('ownHint').textContent='';drawXs();to2();to3()}
+const LAB={k1:'k₁',b1:'b₁',k2:'k₂',b2:'b₂',a:'межа'};
+const redrawOwn=[];
+owns.forEach((o,n)=>{
+  o.innerHTML=Object.keys(LAB).map(k=>`<label>${LAB[k]} <span class="stepper" data-k="${k}"><button type="button" aria-label="Зменшити ${LAB[k]}">−</button><output></output><button type="button" aria-label="Збільшити ${LAB[k]}">+</button></span></label>`).join('')+'<div class="sg"></div>';
+  o.insertAdjacentHTML('afterbegin','<p class="muted lead">До межі: <span class="m">y = k₁x + b₁</span><br>Після межі: <span class="m">y = k₂x + b₂</span></p>');
+  o.querySelectorAll('.stepper').forEach(s=>{const k=s.dataset.k,m=k[0]==='k'?2:k==='a'?3:4;
+    redrawOwn.push(L.stepper(s,{min:-m,max:m,get:()=>own[k],set:v=>{own[k]=v;syncOwn()}}))});
+});
+function syncOwn(){redrawOwn.forEach(f=>f());owns.forEach(o=>L.chips(o.querySelector('.sg'),[{v:'lt',label:'&lt; і ≥'},{v:'le',label:'≤ і &gt;'}],own.s,v=>{own.s=v;syncOwn()}));if(FN[fi].own)fresh()}
+syncOwn();picker();fresh();
+
+/* ---------- 4: the same brace in a system ---------- */
+let kind='sys';
+const PAIR=FN[0].rows();
+function kinds(){L.chips($('kind'),[{v:'sys',label:'система'},{v:'fn',label:'функція'}],kind,v=>{kind=v;kinds();draw4()})}
+function draw4(){
+  const x=+$('x4').value,P=L.plot($('plot4'),{xmin:-2,xmax:8,ymin:-2,ymax:8,U:25}),ys=PAIR.map(r=>val(r,x)),sys=kind==='sys';
+  $('x4Out').textContent='x = '+fmt(x);
+  const w=PAIR.findIndex(r=>fits(r,x));
+  $('fn4').innerHTML=sys?`<span class="sys"><span>y = ${expr(PAIR[0])}</span><span>y = ${expr(PAIR[1])}</span></span>`:brace(PAIR,PAIR.map((_,i)=>i===w?'on':'off'));
+  if(sys){
+    PAIR.forEach(r=>P.seg(-3,val(r,-3),9,val(r,9),'l1'));
+    if(x!==3){P.seg(x,ys[0],x,ys[1],'vx');ys.forEach(y=>P.dot(x,y,'two',5.5))}
+    P.dot(3,4,'pt',6.5);
+    $('out4').innerHTML=PAIR.map((r,i)=>`<span class="m">y = ${expr(r,x)} = ${Y_(fmt(ys[i]))}</span>`).join('<br>')+'<br>'+
+      (x===3?'<span class="yes">Обидва рядки дали той самий y</span>: пара (3; 4) — розвʼязок.':'Рядки дали різні y, тож цей x не розвʼязок.');
+    $('sum4').innerHTML='У системі рядки діють <b>одночасно</b>. Шукаємо, де вони сходяться, і відповідь — одна точка.';
+  }else{
+    pieces(P,PAIR,[0,1],[0,1]);P.seg(x,0,x,ys[w],'vx');P.dot(x,ys[w],'now',7);
+    $('out4').innerHTML=`<span class="m">${X_('x = '+fmt(x))}</span>: умова ${w?'другого':'першого'} рядка виконується.<br><span class="m">y = ${expr(PAIR[w],x)} = ${Y_(fmt(ys[w]))}</span><br>Другого y немає: інший рядок мовчить.`.replace('умова',`<span class="m">${cond(PAIR[w],fmt(x))}</span>, умова`);
+    $('sum4').innerHTML='У функції для кожного x діє <b>один</b> рядок. Кожен x дає свій y, і відповідь — увесь графік.';
+  }
+}
+$('x4').addEventListener('input',draw4);kinds();draw4();
+
+/* ---------- 5: pitfalls ---------- */
+const JUMP=FN[1].rows();
+$('fn5').innerHTML=brace(JUMP);
+const PB={xmin:-5,xmax:5,ymin:-5,ymax:7,U:24};
+function flip(id,labels,draw){
+  const sw=$(id).querySelector('.switch'),why=$(id).querySelector('.why'),svg=$(id).querySelector('svg');
+  const go=()=>{const on=sw.getAttribute('aria-pressed')==='true';sw.textContent=labels[+on];why.innerHTML=draw(on,L.plot(svg,PB))};
+  sw.onclick=()=>{sw.setAttribute('aria-pressed',String(sw.getAttribute('aria-pressed')!=='true'));go()};go();
+}
+flip('pit1',['обидві прямі цілком','лише свої шматки'],(on,P)=>{
+  if(on){pieces(P,JUMP,[0,1],[0,1]);P.seg(3,0,3,2,'vx');P.dot(3,2,'now',6);return `При ${X_('x = 3')} лишився один y: ${Y_('2')}. Трійка більша за 1, тож перший рядок тут не працює.`}
+  JUMP.forEach(r=>P.seg(-9,val(r,-9),9,val(r,9),'l1'));P.seg(3,2,3,6,'vx');P.dot(3,6,'now',6);P.dot(3,2,'now',6);
+  return `При ${X_('x = 3')} вийшло два y: 6 і 2. А функція кожному x дає рівно один y.`});
+flip('pit2',['обидві зафарбовані','одна порожня'],(on,P)=>{
+  pieces(P,JUMP,[0,1],on?[0,1]:[]);
+  if(!on){P.seg(1,-2,1,4,'vx');P.dot(1,4,'end',6.5);P.dot(1,-2,'end',6.5);return `Обидві точки мають ${X_('x = 1')}. Виходить, що одному x відповідають два y — так не буває.`}
+  return `Перший знак з рискою: 1 належить першому рядку, точка (1; 4) зафарбована. Другий без риски: точка (1; −2) порожня.`});
+L.contrast($('pit3'),{labelA:'другий рядок',labelB:'перший рядок',
+  a:{expr:X_('x = 1'),steps:`y = ${expr(JUMP[1],1)} = ${M}2`,why:'Другий рядок працює, коли x більше від 1. Одиниця не більша за себе.'},
+  b:{expr:X_('x = 1'),steps:`y = ${expr(JUMP[0],1)} = ${Y_('4')}`,why:'Риска під знаком означає «або дорівнює», тож одиниця належить першому рядку.'}});
+
+/* ---------- 6: a taxi fare ---------- */
+const TAXI=[row(0,90,0,false,3,true),{...row(20,30,3,false,INF,false),text:'90 + 20(x − 3)'}];
+function draw6(){
+  const x=+$('km').value,w=TAXI.findIndex(r=>fits(r,x)),y=val(TAXI[w],x);
+  $('kmOut').textContent=`${fmt(x)} км`;
+  $('fn6').innerHTML=brace(TAXI,TAXI.map((_,i)=>i===w?'on':'off'));
+  $('out6').innerHTML=`<span class="m">${cond(TAXI[w],X_(fmt(x)))}</span> — працює ${w?'другий':'перший'} рядок.<br><span class="m">y = ${w?`90 + 20·(${fmt(x)} ${M} 3) = `:''}${Y_(fmt(y)+' грн')}</span>`;
+}
+$('km').addEventListener('input',draw6);draw6();
+
+$('fn7').innerHTML=brace([row(1,4,-INF,false,-1,false),row(2,0,-1,true,INF,false)]);
+})();
+</script>
+</body>
+</html>
