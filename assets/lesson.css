@@ -122,7 +122,8 @@ summary::-webkit-details-marker{display:none}
 .plot .po{fill:var(--card);stroke:var(--ink);stroke-width:2}
 .plot .end{fill:var(--mark-3)}
 .plot .band{fill:var(--mark-1-wash)}
-/* a slider with its value */
+/* a slider with its value. The label has a fixed width: one that grows with the value would shrink the slider under
+   the finger and throw the value about */
 .ctl{display:flex;align-items:center;gap:10px;font:600 15px var(--font-mono);margin:10px 0}
-.ctl span{min-width:7ch}
+.ctl span{flex:0 0 8.5ch;white-space:nowrap}
 .ctl input{flex:1;min-width:0;accent-color:var(--pen);height:28px}

@@ -45,7 +45,8 @@ footer{color:var(--ink-soft);font-size:.9rem}
 
 /* controls */
 .ctl{display:flex;align-items:center;gap:10px;font:600 .95rem var(--font-mono);color:var(--ink-soft)}
-.ctl span{min-width:7ch;white-space:nowrap}
+/* a fixed width: a label that grows with its value would shrink the slider under the finger and throw the value about */
+.ctl span{flex:0 0 10ch;white-space:nowrap}
 .ctl input{flex:1;min-width:0;accent-color:var(--pen);height:28px}
 .ctl input:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
