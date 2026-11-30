@@ -475,7 +475,7 @@ card('c-two',{
   rule(s){
     const f=coef(s.k,'ck')+(s.b?sgn(s.b,'cn'):'');
     const second=s.k===0?c('cn',fmt(s.b)):f;
-    const head=`<span class="say">система:</span><br>y = x + 1<br>y = ${second}`;
+    const head=`<span class="say">система:</span><br><span class="sys"><span>y = x + 1</span><span>y = ${second}</span></span>`;
     if(s.k===1&&s.b===1)return `${head}<br><span class="say">однакові і k, і b: прямі збігаються, і розвʼязків безліч — кожна точка прямої</span>`;
     if(s.k===1)return `${head}<br><span class="say">k однакові, b різні: прямі паралельні, спільних точок немає — система розвʼязків не має</span>`;
     const x=(s.b-1)/(1-s.k),y=x+1;
@@ -578,7 +578,7 @@ card('c-circ',{
   draw(g,top,s){el('circle',{cx:X(0),cy:Y(0),r:s.r*UX,class:'cv'},g);curve(g,x=>s.k*x+s.b,'cv2');
     circPts(s).forEach(([x,y])=>dot(top,x,y,'po',5.5))},
   rule(s){const P=circPts(s),line=s.k===0?fmt(s.b):coef(s.k,'')+(s.b?sgn(s.b,''):'');
-    const head=`<span class="say">система:</span><br>x² + y² = ${fmt(s.r*s.r)}<br>y = ${line}`;
+    const head=`<span class="say">система:</span><br><span class="sys"><span>x² + y² = ${fmt(s.r*s.r)}</span><span>y = ${line}</span></span>`;
     const what=P.length===0?'спільних точок немає — система розвʼязків не має':P.length===1?'пряма дотикається до кола: один розвʼязок':'дві спільні точки — два розвʼязки';
     return `${head}${P.length?'<br>'+P.map(([x,y])=>`(${num(x)}; ${num(y)})`).join(' і '):''}<br><span class="say">${what}</span>`}
 });

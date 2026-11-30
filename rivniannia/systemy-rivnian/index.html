@@ -91,11 +91,11 @@ details[open] summary::after{content:""}
 <section>
   <h2><span class="num">5</span>Перевір себе</h2>
   <p class="muted">Спершу розвʼяжи сам. Потім відкривай.</p>
-  <details><summary>x + y = 10, x − y = 4</summary><div class="ans">Додаємо: <span class="m">2x = 14</span>, <span class="m">x = 7</span>; тоді <span class="m">y = 10 − 7 = 3</span>. Відповідь: (7; 3).</div></details>
-  <details><summary>y = 2x, x + y = 9</summary><div class="ans">Підставляємо: <span class="m">x + 2x = 9</span>, <span class="m">x = 3</span>, <span class="m">y = 6</span>. Відповідь: (3; 6).</div></details>
-  <details><summary>3x − y = 5, x + 2y = 4</summary><div class="ans">З першого <span class="m">y = 3x − 5</span>; <span class="m">x + 2(3x − 5) = 4</span>, <span class="m">7x = 14</span>, <span class="m">x = 2</span>, <span class="m">y = 1</span>. Відповідь: (2; 1).</div></details>
-  <details><summary>x − y = 1, 2x − 2y = 5</summary><div class="ans">Множимо перше на −2 і додаємо: <span class="m">0 = 3</span> — неправда. Розвʼязків немає: прямі паралельні.</div></details>
-  <details><summary>2x + 3y = 8, 4x + 6y = 16</summary><div class="ans">Друге — це перше, помножене на 2. Множимо перше на −2 і додаємо: <span class="m">0 = 0</span>. Розвʼязків безліч: прямі збігаються.</div></details>
+  <details><summary><span class="sys"><span>x + y = 10</span><span>x − y = 4</span></span></summary><div class="ans">Додаємо: <span class="m">2x = 14</span>, <span class="m">x = 7</span>; тоді <span class="m">y = 10 − 7 = 3</span>. Відповідь: (7; 3).</div></details>
+  <details><summary><span class="sys"><span>y = 2x</span><span>x + y = 9</span></span></summary><div class="ans">Підставляємо: <span class="m">x + 2x = 9</span>, <span class="m">x = 3</span>, <span class="m">y = 6</span>. Відповідь: (3; 6).</div></details>
+  <details><summary><span class="sys"><span>3x − y = 5</span><span>x + 2y = 4</span></span></summary><div class="ans">З першого <span class="m">y = 3x − 5</span>; <span class="m">x + 2(3x − 5) = 4</span>, <span class="m">7x = 14</span>, <span class="m">x = 2</span>, <span class="m">y = 1</span>. Відповідь: (2; 1).</div></details>
+  <details><summary><span class="sys"><span>x − y = 1</span><span>2x − 2y = 5</span></span></summary><div class="ans">Множимо перше на −2 і додаємо: <span class="m">0 = 3</span> — неправда. Розвʼязків немає: прямі паралельні.</div></details>
+  <details><summary><span class="sys"><span>2x + 3y = 8</span><span>4x + 6y = 16</span></span></summary><div class="ans">Друге — це перше, помножене на 2. Множимо перше на −2 і додаємо: <span class="m">0 = 0</span>. Розвʼязків безліч: прямі збігаються.</div></details>
 </section>
 
 <div class="rule">
@@ -210,7 +210,7 @@ function addition(){
 }
 const D=L.derivation({box:$('deriv'),next:$('next'),reset:$('reset'),stages:()=>method==='sub'?substitution():addition(),first:'Розвʼязати →',more:'Далі →',mark:''});
 function redraw(){D.toStart();drawPlot()}
-function pick(){L.chips($('pick'),SYS.map((s,i)=>({v:i,sub:s.sub,label:s.own?'своя: обери коефіцієнти':`${eqs(s.e[0])}<br>${eqs(s.e[1])}`})),si,v=>{si=v;$('own').hidden=!SYS[si].own;pick();redraw()})}
+function pick(){L.chips($('pick'),SYS.map((s,i)=>({v:i,sub:s.sub,label:s.own?'своя: обери коефіцієнти':sys(eqs(s.e[0]),eqs(s.e[1]))})),si,v=>{si=v;$('own').hidden=!SYS[si].own;pick();redraw()})}
 function methods(){L.chips($('method'),[{v:'sub',label:'підстановка'},{v:'add',label:'додавання'}],method,v=>{method=v;methods();D.toStart()})}
 // own system: six steppers a₁ b₁ c₁ / a₂ b₂ c₂
 const ownE=SYS[5].e;
@@ -247,8 +247,8 @@ L.contrast($('pit1'),{labelA:'помножили тільки ліву част�
   a:{expr:'(x + y = 3) · 2',steps:'2x + 2y = 3',why:'Ліву частину подвоїли, а праву — ні. Рівність зламалася: пара (1; 2) підходила, а тепер 2 + 4 = 6 ≠ 3.'},
   b:{expr:'(x + y = 3) · 2',steps:`2x + 2y = ${res('6')}`,why:'Обидві частини помножені на 2 — ті самі пари підходять і далі.'}});
 L.contrast($('pit2'),{labelA:'знайшли тільки x',labelB:'знайшли пару',
-  a:{expr:'x + y = 5, x − y = 1',steps:'x = 3',why:'Розвʼязок системи — пара чисел. Одне x — це піввідповіді.'},
-  b:{expr:'x + y = 5, x − y = 1',steps:`x = 3, y = 5 ${M} 3 = 2, ${res('(3; 2)')}`,why:'Знайдене x підставляємо в будь-яке рівняння й знаходимо y.'}});
+  a:{expr:sys('x + y = 5','x − y = 1'),steps:'x = 3',why:'Розвʼязок системи — пара чисел. Одне x — це піввідповіді.'},
+  b:{expr:sys('x + y = 5','x − y = 1'),steps:`x = 3, y = 5 ${M} 3 = 2, ${res('(3; 2)')}`,why:'Знайдене x підставляємо в будь-яке рівняння й знаходимо y.'}});
 L.contrast($('pit3'),{labelA:'(y; x)',labelB:'(x; y)',
   a:{expr:'x − y = 1',steps:`(2; 3): 2 ${M} 3 = ${M}1 ≠ 1`,why:'Числа ті самі, але переставлені: перше в парі завжди x.'},
   b:{expr:'x − y = 1',steps:`(3; 2): 3 ${M} 2 = ${res('1')}`,why:'x = 3 першим, y = 2 другим — рівність правильна.'}});
