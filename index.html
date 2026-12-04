@@ -693,6 +693,9 @@ footer a{color:inherit}
   }
   document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>{st.view=b.dataset.view;try{localStorage.setItem('menu-pick',st.view);}catch(e){}save();draw();});
   $('q').addEventListener('input',()=>{query=$('q').value.trim().toLowerCase();draw();});
+  // on the map the stations are SVG that the browser's own find does not reach, so Ctrl+F goes to our search;
+  // e.code, not e.key: under the Ukrainian layout the same key gives «а»
+  document.addEventListener('keydown',e=>{if(st.view==='map'&&(e.ctrlKey||e.metaKey)&&!e.altKey&&e.code==='KeyF'&&!$('q').hidden){e.preventDefault();$('q').focus();$('q').select();}});
   list.hidden=true; ['ui','q','grades'].forEach(id=>$(id).hidden=false);
   draw();
 })();
