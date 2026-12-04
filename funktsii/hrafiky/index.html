@@ -231,6 +231,7 @@ sub,sup{line-height:0}
 
 <section>
   <h2>Перетворення графіків<small>9 клас: з одного графіка виходять усі схожі.</small></h2>
+  <p class="lead">До будь-якої функції можна дописати зсув (x − m, + n) чи множник a. Форма графіка від цього не міняється: він лише рухається, розтягується чи перевертається. Тому вид графіка впізнають за шаблоном — що зроблено з x, — а числа довкола кажуть, куди його посунули.</p>
   <div class="grid">
 
     <article class="card" id="c-shift">
@@ -252,6 +253,18 @@ sub,sup{line-height:0}
       <p class="why">кожен y множиться на a, а x лишаються ті самі; відʼємне a ще й перевертає графік відносно осі x</p>
     </article>
 
+    <article class="card" id="c-kind">
+      <svg aria-hidden="true"></svg>
+      <h3><span class="num">13</span>Впізнай вид за шаблоном <span class="f">y = a·f(x − m) + n</span></h3>
+      <div class="opts" role="group" aria-label="Шаблон" data-chips="f"></div>
+      <label class="ctl k"><span data-name="a"></span><input type="range" min="-2" max="2" step="0.5" value="-1" data-k="a"></label>
+      <label class="ctl m"><span data-name="m"></span><input type="range" min="-3" max="3" step="1" value="1" data-k="m"></label>
+      <label class="ctl n"><span data-name="n"></span><input type="range" min="-3" max="3" step="1" value="2" data-k="n"></label>
+      <p class="rule" aria-live="polite"></p>
+      <p class="why">a, m і n не міняють того, що робиться з x: квадрат лишається квадратом, корінь — коренем; тому вид видно з шаблону, а числа кажуть, куди графік посунули й як розтягли</p>
+      <p class="note">Пунктир — сам шаблон без чисел. Рухай повзунки: форма та сама, міняються лише місце, розмах і напрям.</p>
+    </article>
+
   </div>
 </section>
 
@@ -261,7 +274,7 @@ sub,sup{line-height:0}
 
     <article class="card" id="c-pow">
       <svg aria-hidden="true"></svg>
-      <h3><span class="num">13</span><span data-title>Ступенева функція</span> <span class="f">y = xⁿ</span></h3>
+      <h3><span class="num">14</span><span data-title>Ступенева функція</span> <span class="f">y = xⁿ</span></h3>
       <div class="opts" role="group" aria-label="Показник n" data-chips="n"></div>
       <label class="ctl x"><span data-name="x"></span><input type="range" min="-2" max="2" step="0.5" value="-1.5" data-k="x"></label>
       <p class="rule" aria-live="polite"></p>
@@ -271,7 +284,7 @@ sub,sup{line-height:0}
 
     <article class="card" id="c-nroot">
       <svg aria-hidden="true"></svg>
-      <h3><span class="num">14</span>Корінь n-го ступеня <span class="f">y = ⁿ√x</span></h3>
+      <h3><span class="num">15</span>Корінь n-го ступеня <span class="f">y = ⁿ√x</span></h3>
       <div class="opts" role="group" aria-label="Ступінь кореня n" data-chips="n"></div>
       <label class="ctl x"><span data-name="x"></span><input type="range" min="-6" max="6" step="0.5" value="-5" data-k="x"></label>
       <p class="rule" aria-live="polite"></p>
@@ -281,7 +294,7 @@ sub,sup{line-height:0}
 
     <article class="card" id="c-trig">
       <svg aria-hidden="true"></svg>
-      <h3><span class="num">15</span><span data-title>Синус</span> <span class="f">y = sin x</span></h3>
+      <h3><span class="num">16</span><span data-title>Синус</span> <span class="f">y = sin x</span></h3>
       <div class="opts" role="group" aria-label="Функція" data-chips="f"></div>
       <label class="ctl x"><span data-name="x"></span><input type="range" min="-12" max="12" step="1" value="1" data-k="t" aria-label="x, кроками по π/6"></label>
       <p class="rule" aria-live="polite"></p>
@@ -292,7 +305,7 @@ sub,sup{line-height:0}
 
     <article class="card" id="c-der">
       <svg aria-hidden="true"></svg>
-      <h3><span class="num">16</span>Дотична й похідна <span class="f">f(x) = x³ − 3x</span></h3>
+      <h3><span class="num">17</span>Дотична й похідна <span class="f">f(x) = x³ − 3x</span></h3>
       <label class="ctl x"><span data-name="x"></span><input type="range" min="-2.5" max="2.5" step="0.5" value="1.5" data-k="x"></label>
       <p class="rule" aria-live="polite"></p>
       <p class="why">похідна в точці — кутовий коефіцієнт дотичної: де вона додатна, графік іде вгору, де відʼємна — вниз, де нуль — вершина горба чи дно ями</p>
@@ -307,7 +320,7 @@ sub,sup{line-height:0}
 
     <article class="card" id="c-exp">
       <svg aria-hidden="true"></svg>
-      <h3><span class="num">17</span><span data-title>Показникова функція</span> <span class="f">y = aˣ</span></h3>
+      <h3><span class="num">18</span><span data-title>Показникова функція</span> <span class="f">y = aˣ</span></h3>
       <div class="opts" role="group" aria-label="Основа a" data-chips="a"></div>
       <label class="ctl x"><span data-name="x"></span><input type="range" min="-3" max="3" step="1" value="-2" data-k="x"></label>
       <div class="opts"><button class="chip" type="button" data-toggle aria-pressed="false">показати логарифм</button></div>
@@ -318,7 +331,7 @@ sub,sup{line-height:0}
 
     <article class="card" id="c-int">
       <svg aria-hidden="true"></svg>
-      <h3><span class="num">18</span>Інтеграл як площа <span class="f">y = x²</span></h3>
+      <h3><span class="num">19</span>Інтеграл як площа <span class="f">y = x²</span></h3>
       <label class="ctl"><span data-name="a"></span><input type="range" min="-2" max="2" step="0.5" value="0" data-k="a"></label>
       <label class="ctl"><span data-name="b"></span><input type="range" min="-1.5" max="2.5" step="0.5" value="2" data-k="b"></label>
       <p class="rule" aria-live="polite"></p>
@@ -733,6 +746,37 @@ card('c-scale',{
     return `y = ${f}<br>x = 1: було y = 1, стало ${c('ck',fmt(s.a))}·1 = ${c('cy',fmt(s.a))}<br><span class="say">${how}</span>`}
 });
 document.getElementById('c-scale')._sync();
+
+/* 13 the kind of a graph is its pattern: whatever a, m and n are, x² stays a parabola */
+const KINDS=[{v:'ln',label:'x',f:x=>x,name:'пряма',pat:'x у першому ступені',key:'проходить через'},
+  {v:'sq',label:'x²',f:x=>x*x,name:'парабола',pat:'x у квадраті',key:'вершина'},
+  {v:'rt',label:'√x',f:x=>x>=0?Math.sqrt(x):NaN,from:0,name:'вітка параболи',pat:'x під коренем',key:'початок'},
+  {v:'hy',label:'1/x',f:x=>1/x,breaks:[0],name:'гіпербола',pat:'x у знаменнику',key:'центр'}];
+card('c-kind',{
+  init(s,root){s.f='sq';root._sync=chipGroup(root,'f',KINDS,s)},
+  // a = 0 is no longer the same kind of graph: step over it
+  fix(s,k,was){if(k==='a'&&s.a===0)s.a=was>0?-.5:.5},
+  draw(g,top,s){const K=KINDS.find(q=>q.v===s.f);
+    curve(g,K.f,'cv0',{breaks:K.breaks||[],from:K.from!==undefined?K.from:XMIN-.5,extra:[0]});
+    if(s.f==='hy'){seg(g,s.m,YMIN-1,s.m,YMAX+1,'as');seg(g,XMIN-1,s.n,XMAX+1,s.n,'as')}
+    curve(g,x=>s.a*K.f(x-s.m)+s.n,'cv',{breaks:K.breaks?[s.m]:[],from:K.from!==undefined?s.m+K.from:XMIN-.5,extra:[s.m]});
+    dot(top,s.m,s.n,s.f==='hy'?'po':'pt',5.5)},
+  rule(s){const K=KINDS.find(q=>q.v===s.f),t=inner(s.m),bare=s.m===0;
+    const A=s.a===1?'':s.a===-1?M:c('ck',fmt(s.a));
+    let f;
+    if(s.f==='ln')f=bare?A+'x':A?`${A}(${t})`:t;
+    else if(s.f==='sq')f=A+(bare?'x²':`(${t})²`);
+    else if(s.f==='rt')f=A+(bare?'√x':`√(${t})`);
+    else f=frac(s.a===1?'1':s.a===-1?M+'1':c('ck',fmt(s.a)),t);
+    f+=s.n?sgn(s.n,'cn'):'';
+    const turn=s.f==='ln'?(s.a>0?'зростає':'спадає'):s.f==='sq'?(s.a>0?'гілки вгору':'гілки вниз'):s.f==='rt'?(s.a>0?'іде вгору':'іде вниз'):(s.a>0?'гілки в І і ІІІ чвертях від центру':'гілки в ІІ і IV чвертях від центру');
+    // the same parabola with the brackets opened: a(x − m)² + n = ax² − 2am·x + (am² + n)
+    const poly=(A,B,C)=>{let t=(A===1?'':A===-1?M:fmt(A))+'x²';
+      if(B)t+=` ${B<0?M:'+'} ${Math.abs(B)===1?'':fmt(Math.abs(B))}x`;if(C)t+=` ${C<0?M:'+'} ${fmt(Math.abs(C))}`;return t};
+    const open=s.f==='sq'&&s.m?`<br>Розкрий дужки — y = ${poly(s.a,-2*s.a*s.m,s.a*s.m*s.m+s.n)}, і це та сама парабола: найбільший ступінь x — другий.`:'';
+    return `y = ${f}<br><span class="say">шаблон: ${K.pat} → ${K.name}; ${K.key}${s.f==='ln'?'':' у'} (${c('cm',fmt(s.m))}; ${c('cn',fmt(s.n))}), ${turn}${open}</span>`}
+});
+document.getElementById('c-kind')._sync();
 
 /* 10 exponential and its log */
 const A_OPTS=[{v:.5,label:'a = 1/2',t:'(1/2)'},{v:1,label:'a = 1',t:'1'},{v:2,label:'a = 2',t:'2'},{v:3,label:'a = 3',t:'3'}];
