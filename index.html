@@ -322,14 +322,17 @@ footer a{color:inherit}
   const gOf=c=>c.kind.includes('шпаргалка')?Math.max(...c.cls.map(Number)):Math.min(...c.cls.map(Number));
   function layout(){
     const byAbs=Object.fromEntries(mall.map(c=>[c.abs,c])), menuAt=Object.fromEntries(mall.map((c,i)=>[c.abs,i]));
+    const needed=h=>mall.some(o=>gOf(o)===gOf(byAbs[h])&&(needs[o.abs]||[]).includes(h))?1:0;
     // how deep a station's «треба знати» goes: within one grade, what others stand on comes first down the line
     const ndep={},nd=h=>{if(h in ndep)return ndep[h];ndep[h]=0;const ns=(needs[h]||[]).filter(n=>byAbs[n]);return ndep[h]=ns.length?1+Math.max(...ns.map(nd)):0;};
     // a line runs through its own stations in the authored order; a station of another topic that one of them
     // stands on («треба знати») joins the line just before it — that shared station is the interchange
     const lines=mtopics.map(t=>{const seq=[];t.cards.filter(c=>!c.ext).forEach(c=>{(needs[c.abs]||[]).forEach(n=>{const o=byAbs[n];if(o&&o.topic!==t.title&&!seq.includes(n))seq.push(n);});if(!seq.includes(c.abs))seq.push(c.abs);});
-      // along a line the grade only grows: no branch going back up. A tie goes by the menu order, the same for
-      // every line, so two lines through the same stations ride them in the same direction and share a corridor
-      seq.sort((u,v)=>gOf(byAbs[u])-gOf(byAbs[v])||nd(u)-nd(v)||menuAt[u]-menuAt[v]);return {t,seq};});
+      // along a line the grade only grows: no branch going back up. One order for every line, so two lines through
+      // the same stations ride them in the same direction and share a corridor: grade, then how deep «треба знати»
+      // goes, then a station nothing of its grade stands on before one that something does (so a line does not
+      // ride through a station on the way to one that does not need it), then the menu order
+      seq.sort((u,v)=>gOf(byAbs[u])-gOf(byAbs[v])||nd(u)-nd(v)||needed(u)-needed(v)||menuAt[u]-menuAt[v]);return {t,seq};});
     const onLines={}; lines.forEach((l,i)=>l.seq.forEach(h=>(onLines[h]=onLines[h]||[]).push(i)));
     const rows=[...new Set(mall.map(gOf))].sort((x,y)=>x-y), STACK=56, GAP=50;
     const rowOf=c=>rows.indexOf(gOf(c));
