@@ -542,7 +542,7 @@ card('c-eq',{
   rule(s){const E=EQ.find(e=>e.v===s.f),rs=E.roots(s.k,s.b).sort((p,q)=>p-q);
     const right=s.k===0?fmt(s.b):coef(s.k,'')+(s.b?sgn(s.b,''):'');
     const r=rs.map(x=>`x ${eqv(x)}`).join(' і ');
-    const what=rs.length===0?'графіки не перетинаються — коренів немає':rs.length===1?'одна спільна точка — один корінь':'дві спільні точки — два корені';
+    const what=rs.length===0?'графіки не перетинаються — коренів немає (∅)':rs.length===1?'одна спільна точка — один корінь':'дві спільні точки — два корені';
     return `${E.lhs} = ${right}${rs.length?'<br>'+r:''}<br><span class="say">${what}${rs.some(x=>!inPlot(x,s.k*x+s.b))?' (точка перетину поза малюнком)':''}</span>`}
 });
 document.getElementById('c-eq')._sync();
@@ -568,8 +568,8 @@ card('c-ineq',{
       zeros=`нулі: x ${exact(r[0])?'=':''} ${p} і x ${exact(r[1])?'=':''} ${q}`;
       ans=(pos===up)?`(${M}∞; ${p}${R1} ∪ ${L1}${q}; +∞)`:`${L1}${p}; ${q}${R1}`}
     else if(D===0){const r=num(-s.b/(2*s.a));zeros=`один нуль: x = ${r}`;
-      ans=pos===up?(strict?`(${M}∞; ${r}) ∪ (${r}; +∞)`:'усі числа'):(strict?'розвʼязків немає':`x = ${r}`)}
-    else{zeros='нулів немає: парабола вісь x не перетинає';ans=pos===up?'усі числа':'розвʼязків немає'}
+      ans=pos===up?(strict?`(${M}∞; ${r}) ∪ (${r}; +∞)`:'усі числа'):(strict?'розвʼязків немає (∅)':`x = ${r}`)}
+    else{zeros='нулів немає: парабола вісь x не перетинає';ans=pos===up?'усі числа':'розвʼязків немає (∅)'}
     return `${form} ${s.sg} 0<br><span class="say">${up?'гілки вгору':'гілки вниз'}; ${zeros}</span><br>відповідь: ${c('cm',ans)}`}
 });
 document.getElementById('c-ineq')._sync();

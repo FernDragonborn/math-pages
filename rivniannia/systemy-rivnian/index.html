@@ -94,7 +94,7 @@ details[open] summary::after{content:""}
   <details><summary><span class="sys"><span>x + y = 10</span><span>x − y = 4</span></span></summary><div class="ans">Додаємо: <span class="m">2x = 14</span>, <span class="m">x = 7</span>; тоді <span class="m">y = 10 − 7 = 3</span>. Відповідь: (7; 3).</div></details>
   <details><summary><span class="sys"><span>y = 2x</span><span>x + y = 9</span></span></summary><div class="ans">Підставляємо: <span class="m">x + 2x = 9</span>, <span class="m">x = 3</span>, <span class="m">y = 6</span>. Відповідь: (3; 6).</div></details>
   <details><summary><span class="sys"><span>3x − y = 5</span><span>x + 2y = 4</span></span></summary><div class="ans">З першого <span class="m">y = 3x − 5</span>; <span class="m">x + 2(3x − 5) = 4</span>, <span class="m">7x = 14</span>, <span class="m">x = 2</span>, <span class="m">y = 1</span>. Відповідь: (2; 1).</div></details>
-  <details><summary><span class="sys"><span>x − y = 1</span><span>2x − 2y = 5</span></span></summary><div class="ans">Множимо перше на −2 і додаємо: <span class="m">0 = 3</span> — неправда. Розвʼязків немає: прямі паралельні.</div></details>
+  <details><summary><span class="sys"><span>x − y = 1</span><span>2x − 2y = 5</span></span></summary><div class="ans">Множимо перше на −2 і додаємо: <span class="m">0 = 3</span> — неправда. Розвʼязків немає (∅): прямі паралельні.</div></details>
   <details><summary><span class="sys"><span>2x + 3y = 8</span><span>4x + 6y = 16</span></span></summary><div class="ans">Друге — це перше, помножене на 2. Множимо перше на −2 і додаємо: <span class="m">0 = 0</span>. Розвʼязків безліч: прямі збігаються.</div></details>
 </section>
 
@@ -103,7 +103,7 @@ details[open] summary::after{content:""}
   Розвʼязок системи — пара (x; y), що підходить в обидва рівняння.<br>
   <b>Підстановка:</b> вирази одне невідоме з одного рівняння й підстав в інше.<br>
   <b>Додавання:</b> помнож рівняння так, щоб коефіцієнти при одному невідомому стали протилежними, і додай.<br>
-  Вийшло 0 = 0 — розвʼязків безліч; 0 = число — розвʼязків немає.<br><br>
+  Вийшло 0 = 0 — розвʼязків безліч; 0 = число — розвʼязків немає (∅).<br><br>
   Розвʼязувати рівняння з одним невідомим — <a href="../liniine-rivniannia/">«Лінійне рівняння з однією змінною»</a>; системи на графіку — у <a href="/funktsii/hrafiky/">шпаргалці «Графіки функцій»</a>; схожа дужка, але зі словом «якщо», — <a href="/funktsii/funktsiia-z-umovamy/">«Функція з умовами»</a>.
 </div>
 
@@ -158,14 +158,14 @@ function finish(S,K,R,w,back){
     S.push({lines:K===1?[res(`${VAR[w]} = ${fmt(R)}`)]:[`${VAR[w]} = ${fmt(R)} : ${par(K)}`,res(`${VAR[w]} = ${qs(wv)}`)],text:`Рівняння з одним невідомим: ділимо <span class="act">обидві частини на ${par(K)}</span>.`});
     back(wv);return}
   S.push({lines:[],text:R===0?`Вийшло 0 = 0 — правильно при будь-якому ${VAR[w]}. Рівняння системи — по суті одне й те саме: <b>розвʼязків безліч</b>, кожна точка прямої.`:
-    `Вийшло 0 = ${fmt(R)} — неправда при будь-якому ${VAR[w]}. <b>Розвʼязків немає</b>: рівняння суперечать одне одному.`});
+    `Вийшло 0 = ${fmt(R)} — неправда при будь-якому ${VAR[w]}. <b>Розвʼязків немає (∅)</b>: рівняння суперечать одне одному.`});
 }
 function answer(S,xv,yv){const e=E();
   const chk=q=>`${fmt(q[0])}·${qp(xv)} ${q[1]<0?M:'+'} ${fmt(Math.abs(q[1]))}·${qp(yv)} = ${qs(qadd(qmul(Q(q[0]),xv),qmul(Q(q[1]),yv)))}`;
   S.push({lines:[res(`(${VAR[0]}; ${VAR[1]}) = (${qs(xv)}; ${qs(yv)})`)],text:`Перевірка в обох рівняннях: ${chk(e[0])} і ${chk(e[1])} — саме ${fmt(e[0][2])} і ${fmt(e[1][2])}.`});
 }
 function degenerate(S){const e=E();
-  for(const q of e)if(!q[0]&&!q[1]){S.push({lines:[],text:q[2]?`Одне рівняння — 0 = ${fmt(q[2])}: неправда при будь-яких x і y. <b>Розвʼязків немає.</b>`:`Одне рівняння — 0 = 0: правильне завжди, тож лишається тільки друге. <b>Розвʼязків безліч.</b>`});return true}
+  for(const q of e)if(!q[0]&&!q[1]){S.push({lines:[],text:q[2]?`Одне рівняння — 0 = ${fmt(q[2])}: неправда при будь-яких x і y. <b>Розвʼязків немає (∅).</b>`:`Одне рівняння — 0 = 0: правильне завжди, тож лишається тільки друге. <b>Розвʼязків безліч.</b>`});return true}
   return false}
 
 function substitution(){

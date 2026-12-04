@@ -101,14 +101,14 @@
   <details><summary>x² = 4</summary><div class="ans">Ліва частина — парабола <span class="m">y = x²</span>, права — горизонтальна пряма <span class="m">y = 4</span>. Перетин у (−2; 4) і (2; 4).<br>Корені: <b>x = −2 або x = 2</b>. Перевірка: <span class="m">(−2)² = 4</span>, <span class="m">2² = 4</span>.</div></details>
   <details><summary>3/x = −x + 4</summary><div class="ans">Гіпербола <span class="m">y = 3/x</span> і пряма <span class="m">y = −x + 4</span> через (0; 4) і (4; 0). Перетин у (1; 3) і (3; 1).<br>Корені: <b>x = 1 або x = 3</b>. Перевірка: <span class="m">3 : 1 = 3</span> і <span class="m">−1 + 4 = 3</span>; <span class="m">3 : 3 = 1</span> і <span class="m">−3 + 4 = 1</span>.</div></details>
   <details><summary>√x = −x</summary><div class="ans">Графік <span class="m">y = √x</span> є лише при x ≥ 0 і лежить не нижче осі x. Пряма <span class="m">y = −x</span> при x &gt; 0 іде під віссю. Спільна точка одна — (0; 0).<br>Корінь: <b>x = 0</b>. Перевірка: <span class="m">√0 = 0</span> і <span class="m">−0 = 0</span>.</div></details>
-  <details><summary>x² = −1</summary><div class="ans">Пряма <span class="m">y = −1</span> лежить під віссю x, а парабола <span class="m">y = x²</span> — не нижче осі. Перетину немає, тож <b>коренів немає</b>: квадрат не буває відʼємним.</div></details>
+  <details><summary>x² = −1</summary><div class="ans">Пряма <span class="m">y = −1</span> лежить під віссю x, а парабола <span class="m">y = x²</span> — не нижче осі. Перетину немає, тож <b>коренів немає (∅)</b>: квадрат не буває відʼємним.</div></details>
 </section>
 
 <div class="rule">
   <b>Коротко:</b><br>
   Рівняння f(x) = g(x): намалюй y = f(x) і y = g(x) на одній площині.<br>
   Кожна точка перетину дає корінь — її x.<br>
-  Немає перетину — немає коренів.<br>
+  Немає перетину — немає коренів (∅).<br>
   З малюнка корінь видно приблизно: перевір підстановкою.<br><br>
   Як будувати графік за точками — <a href="../yak-pratsiuie-hrafik/">«Як працює графік функції»</a>.<br>
   Дві прямі для системи з двома невідомими — <a href="/rivniannia/systemy-rivnian/">«Системи лінійних рівнянь»</a>.<br>
@@ -171,7 +171,7 @@ function stages(){
   S.push({lines:[`${RG('y = '+E.r)}: ${E.rp.map(pt).join(', ')}`],text:'Права частина — пряма, на тій самій площині. Знову вистачає двох точок.'});
   if(!R.length){
     S.push({lines:['спільних точок немає'],text:'Парабола скрізь вище за пряму, і що далі від середини, то більше вони розходяться.'});
-    S.push({lines:['ліва − права = x² − 2x + 3','= (x − 1)² + 2 ≥ 2','коренів немає'],
+    S.push({lines:['ліва − права = x² − 2x + 3','= (x − 1)² + 2 ≥ 2','коренів немає (∅)'],
       text:'Перевіримо без малюнка: різниця частин — квадрат плюс 2. Квадрат не буває відʼємним, тож ліва частина завжди більша за праву щонайменше на 2, і рівності не буває.',beyond:COMPLEX});
     return S;
   }
@@ -229,7 +229,7 @@ L.contrast($('pit1'),{labelA:'тільки x',labelB:'точки',
     P.curve(x=>x*x,'cvl');P.curve(x=>x+v,'cv2');
     const d=1+4*v,eq=`<span class="m">x² = ${rhs}</span>`;
     let t;
-    if(d<-1e-9)t=`${eq}: пряма проходить під параболою, спільних точок немає — <b>коренів немає</b>.`;
+    if(d<-1e-9)t=`${eq}: пряма проходить під параболою, спільних точок немає — <b>коренів немає (∅)</b>.`;
     else if(Math.abs(d)<1e-9){root(P,.5,.25);P.dot(.5,.25,'po',6);
       t=`${eq}: пряма лише торкається параболи — одна спільна точка, <b>один корінь</b> ${X_('x = 0,5')}.`}
     else{const rs=[(1-Math.sqrt(d))/2,(1+Math.sqrt(d))/2];

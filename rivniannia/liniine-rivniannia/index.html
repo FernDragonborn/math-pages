@@ -97,7 +97,7 @@ details[open] summary::after{content:""}
   <p class="muted">Спершу розвʼяжи сам. Потім відкривай.</p>
   <details><summary>7x − 3 = 4x + 9</summary><div class="ans"><span class="m">7x − 4x = 9 + 3</span>, <span class="m">3x = 12</span>, <span class="m">x = 4</span>. Один корінь. Перевірка: <span class="m">7·4 − 3 = 25</span> і <span class="m">4·4 + 9 = 25</span>.</div></details>
   <details><summary>5(x + 1) = 5x + 5</summary><div class="ans"><span class="m">5x + 5 = 5x + 5</span>, <span class="m">0·x = 0</span>. Рівність правильна при будь-якому x: коренем є будь-яке число.</div></details>
-  <details><summary>2x + 1 = 2x − 3</summary><div class="ans"><span class="m">2x − 2x = −3 − 1</span>, <span class="m">0·x = −4</span>. Нуль ніколи не дорівнює −4: коренів немає.</div></details>
+  <details><summary>2x + 1 = 2x − 3</summary><div class="ans"><span class="m">2x − 2x = −3 − 1</span>, <span class="m">0·x = −4</span>. Нуль ніколи не дорівнює −4: коренів немає (∅).</div></details>
   <details><summary>−3x = 12</summary><div class="ans">Ділимо обидві частини на −3: <span class="m">x = −4</span>. Знак кореня відʼємний, бо ділимо додатне на відʼємне.</div></details>
   <details><summary>0,2x − 1 = 2</summary><div class="ans"><span class="m">0,2x = 3</span>, <span class="m">x = 3 : 0,2 = 15</span>. Один корінь.</div></details>
 </section>
@@ -107,7 +107,7 @@ details[open] summary::after{content:""}
   Розкрий дужки, перенеси доданки з x вліво, числа вправо (міняючи знак), зведи подібні — вийде <span class="m">ax = b</span>.<br>
   a ≠ 0 — один корінь: <span class="m">x = b : a</span>.<br>
   a = 0, b = 0 — коренем є будь-яке число.<br>
-  a = 0, b ≠ 0 — коренів немає.<br>
+  a = 0, b ≠ 0 — коренів немає (∅).<br>
   Корінь перевіряй підстановкою в початкове рівняння.<br><br>
   Звідки правило переносу — <a href="../terezy-obydvi-chastyny/">«Терези»</a>; чому перетворення не губить коренів — <a href="../peretvorennia-rivnian/">«Що саме не має змінитися»</a>; далі — два невідомі в <a href="../systemy-rivnian/">«Системах лінійних рівнянь»</a>.
 </div>
@@ -136,7 +136,7 @@ function drawAx(){const {a,b}=ax;
   let t,beyond='';
   if(a!==0)t=`a ≠ 0: ділимо обидві частини на ${par(a)}, і ${X} = ${fmt(b)} : ${par(a)} = ${res(quot(b,a))}. Корінь один.`;
   else if(b===0)t=`a = 0, b = 0: нуль, помножений на будь-яке число, дає нуль. Рівність правильна при будь-якому ${X} — коренем є будь-яке число.`;
-  else{t=`a = 0, b ≠ 0: ліворуч завжди 0, а праворуч ${fmt(b)}. Такої рівності не буває ні при якому ${X} — коренів немає. Ділити на нуль, щоб «знайти» x, не можна: немає числа, яке після множення на 0 дало б ${fmt(b)}.`;beyond=DIV0}
+  else{t=`a = 0, b ≠ 0: ліворуч завжди 0, а праворуч ${fmt(b)}. Такої рівності не буває ні при якому ${X} — коренів немає (∅). Ділити на нуль, щоб «знайти» x, не можна: немає числа, яке після множення на 0 дало б ${fmt(b)}.`;beyond=DIV0}
   $('axOut').innerHTML=t;$('axBeyond').innerHTML=beyond}
 L.stepper($('sa'),{min:-5,max:5,get:()=>ax.a,set:v=>{ax.a=v;drawAx()}});
 L.stepper($('sb'),{min:-10,max:10,get:()=>ax.b,set:v=>{ax.b=v;drawAx()}});
