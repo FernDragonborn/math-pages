@@ -12,14 +12,17 @@
 <link rel="stylesheet" href="/assets/lesson.css">
 <script src="/assets/theme.js"></script>
 <style>
-/* marks of this page (docs/internals/colours.md): left part and its graph — mark-3, right part and its graph — mark-4,
-   x and the roots read off the x axis — mark-1 */
-.lf{color:var(--mark-3);font-weight:700}
+/* marks of this page (docs/internals/colours.md): x and the roots read off the x axis — mark-1, y — mark-3 as on
+   every page; so the left part and its graph take mark-2 and the right part mark-4 */
+.lf{color:var(--mark-2);font-weight:700}
+.cy{color:var(--mark-3);font-weight:700}
 .rg{color:var(--mark-4);font-weight:700}
 .cx{color:var(--mark-1);font-weight:700}
 .eqbig{font:700 26px var(--font-mono);margin:10px 0 4px}
 /* a step line here is a list of points or a check, so it is set smaller than an expression of the model page */
 #deriv .ln{font-size:16px;padding:5px 0}
+.plot .cvl{fill:none;stroke:var(--mark-2);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.plot .ptl{fill:var(--mark-2);stroke:var(--card);stroke-width:2}
 .plot .cv2{fill:none;stroke:var(--mark-4);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .plot .pt2{fill:var(--mark-4);stroke:var(--card);stroke-width:2}
 .plot .px{fill:var(--mark-1);stroke:var(--card);stroke-width:2}
@@ -43,7 +46,7 @@
 <header>
   <h1>Графічне розвʼязання рівнянь</h1>
   <p class="sub">Рівняння з одним невідомим можна розвʼязати малюнком: кожна частина — свій графік, а корені — там, де графіки перетинаються.</p>
-  <p class="needs"><b>Щоб зрозуміти цю тему, треба знати:</b> <a href="/funktsii/yak-pratsiuie-hrafik/">Як працює графік функції</a> <a href="/rivniannia/liniine-rivniannia/">Лінійне рівняння з однією змінною</a> <a href="/funktsii/hrafiky/">Графіки функцій</a></p>
+  <p class="needs"><b>Щоб зрозуміти цю тему, треба знати:</b> <a href="/funktsii/yak-pratsiuie-hrafik/">Як працює графік функції</a> <a href="/rivniannia/liniine-rivniannia/">Лінійне рівняння з однією змінною</a> <i>графіки y = x², y = k/x, y = √x, 8 клас</i></p>
 </header>
 
 <section>
@@ -52,8 +55,9 @@
   <div class="eqbig"><span class="lf">x²</span> = <span class="rg">x + 2</span></div>
   <p><b>Корінь</b> — такий <span class="cx">x</span>, при якому <span class="lf">ліва частина</span> дорівнює <span class="rg">правій</span>.</p>
   <p>Кожну частину можна намалювати як функцію: <span class="lf">y = x²</span> і <span class="rg">y = x + 2</span>. Там, де графіки перетинаються, обидві частини мають однакове значення при тому самому <span class="cx">x</span>.</p>
-  <p>Невідоме як було одне — <span class="cx">x</span>. Літеру y ми додаємо самі, щоб було що малювати: це лише висота точки. Тому відповідь — тільки <span class="cx">x</span>, а не пара чисел, як у системі з двома невідомими.</p>
-  <p class="muted">Зелене на цій сторінці — ліва частина та її графік, помаранчеве — права, синє — x і корені на осі x.</p>
+  <p>Невідоме як було одне — <span class="cx">x</span>. Щоб намалювати частину, ми самі вводимо нову літеру: позначаємо <span class="cy">y</span> її значення, <span class="lf">y = x²</span>.</p>
+  <p>Так можна, бо <span class="cy">y</span> — лише нова назва для того, що вже є: рівняння від неї не змінюється, нічого не додається й не губиться. Тому <span class="cy">y</span> у відповідь не йде. Відповідь — тільки <span class="cx">x</span>, а не пара чисел, як у системі з двома невідомими.</p>
+  <p class="muted">Фіолетове на цій сторінці — ліва частина та її графік, помаранчеве — права, синє — x і корені на осі x, зелене — допоміжний y.</p>
 </section>
 
 <section>
@@ -79,7 +83,7 @@
     <svg class="plot" id="plot2" aria-hidden="true"></svg>
     <p class="why"></p>
   </div>
-  <div class="warn"><b>Звідси правило:</b> корінь — це x точки, де графіки <b>двох частин</b> перетинаються між собою. Вісь x тут ні до чого, а y у відповідь не йде. І кожен знайдений корінь перевір підстановкою.</div>
+  <div class="warn"><b>Звідси правило:</b> корінь — це x точки, де графіки <b>двох частин</b> перетинаються між собою. Вісь x тут ні до чого, а <span class="cy">y</span> у відповідь не йде. І кожен знайдений корінь перевір підстановкою.</div>
 </section>
 
 <section>
@@ -117,8 +121,8 @@
 (function(){
 const $=id=>document.getElementById(id), M=L.MINUS;
 const fmt=v=>L.fmt(Math.abs(v)<1e-9?0:v), par=v=>v<0?`(${fmt(v)})`:fmt(v);
-const LF=t=>`<span class="lf">${t}</span>`, RG=t=>`<span class="rg">${t}</span>`, X_=t=>`<span class="cx">${t}</span>`;
-const pt=([x,y])=>`(${fmt(x)}; ${fmt(y)})`;
+const Y_=t=>`<span class="cy">${t}</span>`, LF=t=>`<span class="lf">${t}</span>`, RG=t=>`<span class="rg">${t}</span>`, X_=t=>`<span class="cx">${t}</span>`;
+const pt=([x,y])=>`(${X_(fmt(x))}; ${Y_(fmt(y))})`;
 const WIN={xmin:-4,xmax:5,ymin:-4,ymax:6,U:30};
 // a crossing that sits almost on the x axis would cover its own root dot, so that root is named in the text only
 const ROOM=.55;
@@ -162,7 +166,7 @@ function stages(){
   const E=EQ[ei],R=E.shown||E.roots,approx=!!E.shown,S=[];
   S.push({lines:[label(E)],text:`Рівняння з одним невідомим ${X_('x')}. Розвʼязати його — знайти кожен ${X_('x')}, при якому ліва частина дорівнює правій.`});
   S.push({lines:[`ліва: ${LF('y = '+E.l)}`,`права: ${RG('y = '+E.r)}`],
-    text:'Робимо з кожної частини окрему функцію. y тут допоміжний: висота, на якій лежить точка графіка. Невідоме як було одне — x.'});
+    text:`Позначаємо значення кожної частини новою літерою ${Y_('y')}. Це лише назва: запис «y = x²» каже, що y — те саме, що x². Рівняння від цього не змінилося, невідоме як було одне — ${X_('x')}.`});
   S.push({lines:[`${LF('y = '+E.l)}: ${E.lp.map(pt).join(', ')}`],text:E.ltext,beyond:E.lbeyond});
   S.push({lines:[`${RG('y = '+E.r)}: ${E.rp.map(pt).join(', ')}`],text:'Права частина — пряма, на тій самій площині. Знову вистачає двох точок.'});
   if(!R.length){
@@ -174,7 +178,7 @@ function stages(){
   S.push({lines:[(approx?'перетин приблизно: ':'перетин: ')+R.map(pt).join(' і ')],
     text:`У точці перетину обидва графіки на одній висоті при тому самому x. Отже, при цьому x ліва частина дорівнює правій.`+(approx?' Тут точки лягли між лініями сітки, тож координати видно лише приблизно.':'')});
   S.push({lines:[R.map(([x])=>X_('x '+(approx?'≈ ':'= ')+fmt(x))).join(' або ')],
-    text:`Корінь — тільки x кожної точки: спускаємось від неї на вісь x. Число y — спільне значення обох частин, у відповідь воно не йде.`+(R.length===1?' Точка перетину одна, тож корінь один.':'')});
+    text:`Корінь — тільки x кожної точки: спускаємось від неї на вісь x. Число ${Y_('y')} — спільне значення обох частин, у відповідь воно не йде.`+(R.length===1?' Точка перетину одна, тож корінь один.':'')});
   S.push({lines:E.checks.map((c,i)=>`${X_('x = '+fmt(R[i][0]))}: ${c}`+(approx?'':' ✓')),
     text:approx?'Майже, але не рівно: корені з малюнка наближені. Точні — (1 − √5)/2 ≈ −0,618 і (1 + √5)/2 ≈ 1,618; так їх дає формула коренів квадратного рівняння.':'Малюнок буває неточним, тому кожен корінь перевіряємо підстановкою: обидві частини дали те саме число, отже корінь справжній.'});
   return S;
@@ -185,9 +189,9 @@ $('next').addEventListener('click',()=>{stage=Math.min(stage+1,stages().length);
 $('reset').addEventListener('click',()=>{stage=1;draw()});
 function draw(){
   const E=EQ[ei],P=L.plot($('plot'),WIN),leg=[];
-  if(stage>=3){P.curve(E.f,'cv',E.breaks||[]);leg.push(LF('y = '+E.l))}
+  if(stage>=3){P.curve(E.f,'cvl',E.breaks||[]);leg.push(LF('y = '+E.l))}
   if(stage>=4){P.curve(E.g,'cv2');leg.push(RG('y = '+E.r))}
-  if(stage===3)E.lp.forEach(p=>P.dot(p[0],p[1],'pt',5));
+  if(stage===3)E.lp.forEach(p=>P.dot(p[0],p[1],'ptl',5));
   if(stage===4)E.rp.forEach(p=>P.dot(p[0],p[1],'pt2',5));
   if(stage>=5)E.roots.forEach(([x,y])=>{if(stage>=6)root(P,x,y);P.dot(x,y,'po',6)});
   $('legend').innerHTML=leg.join('');
@@ -204,7 +208,7 @@ L.contrast($('pit1'),{labelA:'тільки x',labelB:'точки',
   const sw=$('pit2').querySelector('.switch'),why=$('pit2').querySelector('.why');
   function draw2(){
     const on=sw.getAttribute('aria-pressed')==='true',P=L.plot($('plot2'),{xmin:-3,xmax:3,ymin:-1,ymax:5,U:40});
-    P.curve(x=>x*x,'cv');P.curve(x=>x+2,'cv2');
+    P.curve(x=>x*x,'cvl');P.curve(x=>x+2,'cv2');
     if(on)[[-1,1],[2,4]].forEach(([x,y])=>{P.seg(x,0,x,y,'pj');P.dot(x,y,'po',6);P.dot(x,0,'px',6)});
     else[[0,0],[-2,0]].forEach(([x,y])=>P.dot(x,y,'bad',6));
     sw.textContent=on?'графік з графіком':'графік з віссю x';
@@ -222,7 +226,7 @@ L.contrast($('pit1'),{labelA:'тільки x',labelB:'точки',
   function draw3(){
     const v=+b.value,P=L.plot($('plot3'),WIN),rhs=v===0?'x':`x ${v<0?M:'+'} ${fmt(Math.abs(v))}`;
     $('bOut').textContent='y = '+rhs;
-    P.curve(x=>x*x,'cv');P.curve(x=>x+v,'cv2');
+    P.curve(x=>x*x,'cvl');P.curve(x=>x+v,'cv2');
     const d=1+4*v,eq=`<span class="m">x² = ${rhs}</span>`;
     let t;
     if(d<-1e-9)t=`${eq}: пряма проходить під параболою, спільних точок немає — <b>коренів немає</b>.`;

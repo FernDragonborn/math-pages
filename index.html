@@ -321,14 +321,15 @@ footer a{color:inherit}
   // a cheat sheet sums up its whole topic, so it stands at the end of the line: on its highest grade
   const gOf=c=>c.kind.includes('шпаргалка')?Math.max(...c.cls.map(Number)):Math.min(...c.cls.map(Number));
   function layout(){
-    const byAbs=Object.fromEntries(mall.map(c=>[c.abs,c]));
+    const byAbs=Object.fromEntries(mall.map(c=>[c.abs,c])), menuAt=Object.fromEntries(mall.map((c,i)=>[c.abs,i]));
     // how deep a station's «треба знати» goes: within one grade, what others stand on comes first down the line
     const ndep={},nd=h=>{if(h in ndep)return ndep[h];ndep[h]=0;const ns=(needs[h]||[]).filter(n=>byAbs[n]);return ndep[h]=ns.length?1+Math.max(...ns.map(nd)):0;};
     // a line runs through its own stations in the authored order; a station of another topic that one of them
     // stands on («треба знати») joins the line just before it — that shared station is the interchange
     const lines=mtopics.map(t=>{const seq=[];t.cards.filter(c=>!c.ext).forEach(c=>{(needs[c.abs]||[]).forEach(n=>{const o=byAbs[n];if(o&&o.topic!==t.title&&!seq.includes(n))seq.push(n);});if(!seq.includes(c.abs))seq.push(c.abs);});
-      // along a line the grade only grows: no branch going back up
-      const at=Object.fromEntries(seq.map((h,i)=>[h,i]));seq.sort((u,v)=>gOf(byAbs[u])-gOf(byAbs[v])||nd(u)-nd(v)||at[u]-at[v]);return {t,seq};});
+      // along a line the grade only grows: no branch going back up. A tie goes by the menu order, the same for
+      // every line, so two lines through the same stations ride them in the same direction and share a corridor
+      seq.sort((u,v)=>gOf(byAbs[u])-gOf(byAbs[v])||nd(u)-nd(v)||menuAt[u]-menuAt[v]);return {t,seq};});
     const onLines={}; lines.forEach((l,i)=>l.seq.forEach(h=>(onLines[h]=onLines[h]||[]).push(i)));
     const rows=[...new Set(mall.map(gOf))].sort((x,y)=>x-y), STACK=56, GAP=50;
     const rowOf=c=>rows.indexOf(gOf(c));
@@ -497,7 +498,12 @@ footer a{color:inherit}
     Object.values(groups).forEach(G=>{const par=G.map((_,i)=>i),find=i=>par[i]===i?i:(par[i]=find(par[i]));
       for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++)if(G[i].li!==G[j].li&&Math.min(G[i].hi,G[j].hi)-Math.max(G[i].lo,G[j].lo)>2)par[find(i)]=find(j);
       const comp={};G.forEach((e,i)=>(comp[find(i)]=comp[find(i)]||[]).push(e));
-      Object.values(comp).forEach(C=>{const ls=[...new Set(C.map(e=>e.li))].sort((a,b)=>a-b);if(ls.length>1)C.forEach(e=>e.o=(ls.indexOf(e.li)-(ls.length-1)/2)*SP);});});
+      // lanes keep the topics' order: facing the way the lines run (down the grades), a later topic is on the
+      // left — on screen, to the right of an earlier one going down; so at a corner the order holds and nothing crosses.
+      // o shifts to the right of the canonical direction, so the sign depends on which way the lines run here
+      Object.values(comp).forEach(C=>{const ls=[...new Set(C.map(e=>e.li))].sort((a,b)=>a-b);if(ls.length<2)return;
+        const along=C.reduce((a,e)=>a+(e.dx===e.cx&&e.dy===e.cy?1:-1),0),s=along>=0?-1:1;
+        C.forEach(e=>e.o=s*(ls.indexOf(e.li)-(ls.length-1)/2)*SP);});});
     const off=e=>{const n=Math.hypot(e.cx,e.cy);return {x:-e.cy/n*e.o,y:e.cx/n*e.o};};
     const plus=(p,v)=>({x:p.x+v.x,y:p.y+v.y});
     const meet=(p,d,q,e)=>{const den=d.x*e.y-d.y*e.x;if(Math.abs(den)<1e-9)return null;const t=((q.x-p.x)*e.y-(q.y-p.y)*e.x)/den;return {x:p.x+t*d.x,y:p.y+t*d.y};};
