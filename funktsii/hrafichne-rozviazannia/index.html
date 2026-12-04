@@ -45,6 +45,11 @@
 .tv th,.tv td{border:1px solid var(--card-line);padding:3px 8px;text-align:center;white-space:nowrap}
 .tv th{font-weight:700;text-align:left}
 #deriv .nw{white-space:nowrap}
+/* the one idea of the page: a crossing is a solution, its x is the root; framed in x's mark, not in red */
+.key{border:2px solid var(--mark-1);background:var(--mark-1-wash);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:16px}
+.key-h{font:700 20px var(--font-display);color:var(--mark-1);margin-bottom:4px}
+.key .eqbig{margin:6px 0 0}
+.plot .halo{fill:var(--mark-1-wash);stroke:var(--mark-1);stroke-width:2}
 .plot .tg{font:700 12.5px var(--font-mono);fill:var(--mark-1);text-anchor:middle;stroke:var(--card);stroke-width:4;paint-order:stroke;stroke-linejoin:round}
 </style>
 </head>
@@ -69,8 +74,12 @@
   <div class="flow">↓ малюємо обидва на одній площині</div>
   <svg class="plot" id="plot0" aria-hidden="true"></svg>
   <p class="legend"><span class="lf">y = x²</span><span class="rg">y = x + 2</span></p>
-  <div class="flow">↓ де графіки перетнулися, ліва = права</div>
-  <div class="eqbig"><span class="cx">x = −1</span> або <span class="cx">x = 2</span></div>
+  <div class="key">
+    <div class="key-h">Перетин графіків — це розвʼязок</div>
+    <div>У точці перетину <span class="lf">ліва</span> = <span class="rg">права</span>.</div>
+    <div>Спускайся з неї на вісь x — там корінь.</div>
+    <div class="eqbig"><span class="cx">x = −1</span> або <span class="cx">x = 2</span></div>
+  </div>
   <p class="muted"><span class="cy">y</span> дописали ми самі, в умові її не було: це лише підпис (<a href="/rivniannia/nova-zminna/">«Свої позначення»</a>). У відповідь іде тільки <span class="cx">x</span>.</p>
 </section>
 
@@ -196,7 +205,8 @@ function stages(){
     return S;
   }
   S.push({lines:[(approx?'перетин приблизно: ':'перетин: ')+R.map(pt).join(' і ')],
-    text:`Тут обидві частини однакові.`+(approx?' Точки між лініями сітки — координати приблизні.':'')});
+    text:approx?'Точки між лініями сітки — координати приблизні.':'',
+    beyond:`<div class="key"><div class="key-h">Перетин — це розвʼязок</div>Тут ${LF('ліва')} = ${RG('права')}, а ${X_('x')} точки — корінь.</div>`});
   S.push({lines:[R.map(([x])=>X_('x '+(approx?'≈ ':'= ')+fmt(x))).join(' або ')],
     text:`Корінь — ${X_('x')} точки: спускаємось на вісь x.`});
   // "left = value" and "right = value" joined into one chain: left = 3 = right, or 0,36 ≈ 0,4 when read off the picture
@@ -215,7 +225,7 @@ function draw(){
   if(stage>=4){P.curve(E.g,'cv2');leg.push(RG('y = '+E.r))}
   if(stage===3)E.lp.forEach(p=>P.dot(p[0],p[1],'ptl',5));
   if(stage===4)E.rp.forEach(p=>P.dot(p[0],p[1],'pt2',5));
-  if(stage>=5)E.roots.forEach(([x,y],i)=>{if(stage>=6){root(P,x,y);const sx=(E.shown||E.roots)[i][0];const nb=E.roots[i+1],low=nb&&nb[0]-x<2.6?16:0;tag($('plot'),WIN,x,y,'x '+(E.shown?'≈ ':'= ')+fmt(sx),low)}P.dot(x,y,'po',6)});
+  if(stage>=5)E.roots.forEach(([x,y],i)=>{if(stage>=6){root(P,x,y);const sx=(E.shown||E.roots)[i][0];const nb=E.roots[i+1],low=nb&&nb[0]-x<2.6?16:0;tag($('plot'),WIN,x,y,'x '+(E.shown?'≈ ':'= ')+fmt(sx),low)}P.dot(x,y,'halo',13);P.dot(x,y,'po',6)});
   $('legend').innerHTML=leg.join('');
 }
 function pick(){L.chips($('pick'),EQ.map((E,i)=>({v:i,sub:E.sub,label:`${E.l} = ${E.r}`})),ei,v=>{ei=v;stage=1;pick();D.toStart();draw()})}
@@ -224,7 +234,7 @@ pick();D.toStart();draw();
 /* ---------- 1: the whole idea on x² = x + 2 ---------- */
 (function(){const W={xmin:-3,xmax:3,ymin:-1,ymax:5,U:40},P=L.plot($('plot0'),W);
   P.curve(x=>x*x,'cvl');P.curve(x=>x+2,'cv2');
-  [[-1,1],[2,4]].forEach(([x,y])=>{root(P,x,y);P.dot(x,y,'po',6);tag($('plot0'),W,x,y,'x = '+fmt(x))})})();
+  [[-1,1],[2,4]].forEach(([x,y])=>{root(P,x,y);P.dot(x,y,'halo',13);P.dot(x,y,'po',6);tag($('plot0'),W,x,y,'x = '+fmt(x))})})();
 
 /* ---------- 3: pitfalls ---------- */
 L.contrast($('pit1'),{labelA:'тільки x',labelB:'точки',
