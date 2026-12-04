@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>Свої позначення: нова літера й підстановка</title>
+<title>Свої позначення й підстановка</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@500;600;700&display=swap">
@@ -30,7 +30,7 @@
 .row .lbl{font:600 15px var(--font-mono);color:var(--ink-soft)}
 .calc{font:500 17px/1.9 var(--font-mono);margin:10px 0 4px}
 .verdict{font-size:16px;margin:6px 0 0}
-summary::after{content:"  — розвʼяжи з новою літерою";font:400 13px var(--font-body);color:var(--ink-soft)}
+summary::after{content:"  — розвʼяжи зі своєю літерою";font:400 13px var(--font-body);color:var(--ink-soft)}
 details[open] summary::after{content:""}
 </style>
 </head>
@@ -42,7 +42,7 @@ details[open] summary::after{content:""}
 <div class="wrap">
 
 <header>
-  <h1>Свої позначення: нова літера й підстановка</h1>
+  <h1>Свої позначення й підстановка</h1>
   <p class="sub">Шматок рівняння можна назвати своєю літерою, розвʼязати простіше рівняння й повернутися назад. Тут видно, чому так можна і де це ламається.</p>
   <p class="needs"><b>Щоб зрозуміти цю тему, треба знати:</b> <a href="/rivniannia/terezy-obydvi-chastyny/">Терези: роби з обома частинами однакове</a> <a href="/rivniannia/liniine-rivniannia/">Лінійне рівняння з однією змінною</a> <a href="/stupeni-i-loharyfmy/shcho-take-stupin/">Що таке ступінь</a></p>
 </header>
@@ -51,18 +51,18 @@ details[open] summary::after{content:""}
   <h2><span class="num">1</span>Літера — це назва</h2>
   <p>У рівнянні шматок <span class="nm">x − 2</span> стоїть двічі:</p>
   <div class="eqbig">3(<span class="nm">x − 2</span>) + 5 = 2(<span class="nm">x − 2</span>) + 9</div>
-  <p>Дамо йому назву: <span class="ct">t</span> = <span class="nm">x − 2</span>. Тепер усюди, де стоїть <span class="ct">t</span>, мається на увазі <span class="nm">x − 2</span>.</p>
+  <p>Підпишемо його літерою: <span class="ct">t</span> = <span class="nm">x − 2</span>. Літери <span class="ct">t</span> в умові не було — ми дописали її самі, як підпис до шматка. Тепер усюди, де стоїть <span class="ct">t</span>, мається на увазі <span class="nm">x − 2</span>.</p>
   <div class="eqbig">3<span class="ct">t</span> + 5 = 2<span class="ct">t</span> + 9</div>
   <p>Рівняння від цього не змінилося: ми не додали й не забрали жодного числа, лише записали те саме коротше.</p>
-  <p>Тому вводити свої літери можна. Треба тільки три речі:</p>
+  <p>Тому дописувати свої літери можна. Треба тільки три речі:</p>
   <p>— замінити шматок <b>усюди</b>, де він стоїть;<br>
      — памʼятати, що <span class="ct">t</span> означає, і <b>повернутися</b> до <span class="cx">x</span> наприкінці;<br>
      — не забути <b>умову</b>, яку несе назва: якщо <span class="ct">t</span> = x², то <span class="ct">t</span> не буває відʼємним.</p>
-  <p class="muted">Синє на цій сторінці — невідоме x, помаранчеве — нова літера t і шматок, який вона позначає, зелене — корінь.</p>
+  <p class="muted">Синє на цій сторінці — невідоме x, помаранчеве — дописана нами літера t і шматок, який вона позначає, зелене — корінь.</p>
 </section>
 
 <section>
-  <h2><span class="num">2</span>Розвʼязуємо з новою літерою</h2>
+  <h2><span class="num">2</span>Розвʼязуємо зі своєю літерою</h2>
   <p>Обери рівняння.</p>
   <div id="pick"></div>
   <div class="row" id="cRow" hidden><span class="lbl">права частина:</span>
@@ -81,7 +81,7 @@ details[open] summary::after{content:""}
   <div id="pit1"></div>
   <p style="margin-top:16px">Друга — замінити шматок не всюди:</p>
   <div id="pit2"></div>
-  <div class="warn"><b>Звідси правило:</b> нова літера — лише назва. Замінюй шматок усюди, памʼятай умову, яку несе назва, а наприкінці повертайся до x і перевіряй корінь у початковому рівнянні.</div>
+  <div class="warn"><b>Звідси правило:</b> дописана літера — лише назва. Замінюй шматок усюди, памʼятай умову, яку несе назва, а наприкінці повертайся до x і перевіряй корінь у початковому рівнянні.</div>
 </section>
 
 <section>
@@ -100,7 +100,7 @@ details[open] summary::after{content:""}
 
 <section>
   <h2><span class="num">5</span>Перевір себе</h2>
-  <p class="muted">Спершу розвʼяжи сам. Потім відкривай.</p>
+  <p class="muted">Спершу розвʼяжи на папері. Потім відкривай.</p>
   <details><summary>5(x + 3) − 4 = 2(x + 3) + 11</summary><div class="ans">Назва <span class="m">t = x + 3</span>: <span class="m">5t − 4 = 2t + 11</span>, <span class="m">3t = 15</span>, <span class="m">t = 5</span>.<br>Повертаємось: <span class="m">x + 3 = 5</span>, <b>x = 2</b>. Перевірка: <span class="m">5·5 − 4 = 21</span> і <span class="m">2·5 + 11 = 21</span>.</div></details>
   <details><summary>(x − 1)² = 16</summary><div class="ans">Назва <span class="m">t = x − 1</span>: <span class="m">t² = 16</span>, тож <span class="m">t = 4</span> або <span class="m">t = −4</span>.<br>Повертаємось: <span class="m">x − 1 = 4</span> або <span class="m">x − 1 = −4</span>, <b>x = 5 або x = −3</b>. Перевірка: <span class="m">(5 − 1)² = 16</span>, <span class="m">(−3 − 1)² = 16</span>.</div></details>
   <details><summary>3x² − 5 = −11</summary><div class="ans">Назва <span class="m">t = x²</span>, і памʼятаємо: t не буває відʼємним. <span class="m">3t = −6</span>, <span class="m">t = −2</span>.<br>Але x² = −2 не буває: квадрат не відʼємний. <b>Коренів немає (∅)</b>.</div></details>
@@ -110,7 +110,7 @@ details[open] summary::after{content:""}
   <b>Коротко:</b><br>
   Шматок рівняння можна назвати своєю літерою: t = x − 2.<br>
   Замінюй його всюди й памʼятай умову назви: t = x² не буває відʼємним.<br>
-  Знайшов t — повертайся до x і перевір корінь підстановкою.<br><br>
+  Коли t знайдено, повертайся до x і перевір корінь підстановкою.<br><br>
   Однакове з обома частинами — <a href="../terezy-obydvi-chastyny/">«Терези»</a>, лінійне рівняння до кінця — <a href="../liniine-rivniannia/">«Лінійне рівняння з однією змінною»</a>.<br>
   Підстановка в системі — <a href="../systemy-rivnian/">«Системи лінійних рівнянь»</a>, своя літера y для графіка — <a href="/funktsii/hrafichne-rozviazannia/">«Графічне розвʼязання рівнянь»</a>.
 </div>
@@ -136,7 +136,7 @@ let ei=0;
 function stages(){
   if(ei===0)return[
     {lines:[`3(${N_(`${x} − 2`)}) + 5 = 2(${N_(`${x} − 2`)}) + 9`],text:`Шматок x − 2 стоїть двічі. Можна розкрити дужки, але простіше дати йому свою назву.`},
-    {lines:[`${t} = ${N_(`${x} − 2`)}`],text:`Позначаємо x − 2 новою літерою t. Це лише назва: де стоїть t, там мається на увазі x − 2.`},
+    {lines:[`${t} = ${N_(`${x} − 2`)}`],text:`Підписуємо x − 2 літерою t. В умові її не було — ми дописали її самі. Де стоїть t, там мається на увазі x − 2.`},
     {lines:[`3${t} + 5 = 2${t} + 9`],text:`Ставимо t на обидва місця, де стояв x − 2. Рівняння те саме, тільки записане коротше.`},
     {lines:[`3${t} − 2${t} = 9 − 5`,`${t} = 4`],text:`Звичайне лінійне рівняння: віднімаємо від обох частин 2t і 5.`},
     {lines:[`${N_(`${x} − 2`)} = 4`],text:`t — ще не відповідь: питали про x. Повертаємось: t — це x − 2.`},
@@ -144,7 +144,7 @@ function stages(){
     {lines:[`${X_('x = 6')}: 3·(6 − 2) + 5 = 17 і 2·(6 − 2) + 9 = 17 ✓`],text:`Перевіряємо в початковому рівнянні: обидві частини дали 17, корінь справжній.`}];
   if(ei===1)return[
     {lines:[`(${N_(`${x} + 1`)})² = 9`],text:`У квадраті стоїть цілий шматок x + 1. Назвемо його.`},
-    {lines:[`${t} = ${N_(`${x} + 1`)}`],text:`Позначаємо x + 1 літерою t.`},
+    {lines:[`${t} = ${N_(`${x} + 1`)}`],text:`Підписуємо x + 1 літерою t, якої в умові не було.`},
     {lines:[`${t}² = 9`],text:`Тепер видно, що шукаємо: число, квадрат якого 9.`},
     {lines:[`${t} = 3 або ${t} = ${M}3`],text:`Таких чисел два: 3² = 9 і (−3)² = 9. Відʼємне легко загубити.`},
     {lines:[`${N_(`${x} + 1`)} = 3 або ${N_(`${x} + 1`)} = ${M}3`],text:`Повертаємось до x: кожне значення t дає своє рівняння.`},
@@ -152,7 +152,7 @@ function stages(){
     {lines:[`${X_('x = 2')}: (2 + 1)² = 9 ✓`,`${X_(`x = ${M}4`)}: (${M}4 + 1)² = (${M}3)² = 9 ✓`],text:`Обидва корені підходять.`}];
   const c=CS[ci],T=(c-7)/2,S=[
     {lines:[`2${N_(`${x}²`)} + 7 = ${fmt(c)}`],text:`Тут шматок — x². Назвемо його, але з однією умовою.`},
-    {lines:[`${t} = ${N_(`${x}²`)}, ${t} ≥ 0`],text:`Позначаємо x² літерою t. Квадрат не буває відʼємним, тож і t не може бути відʼємним: цю умову назва несе з собою.`},
+    {lines:[`${t} = ${N_(`${x}²`)}, ${t} ≥ 0`],text:`Підписуємо x² літерою t, якої в умові не було. Квадрат не буває відʼємним, тож і t не може бути відʼємним: цю умову назва несе з собою.`},
     {lines:[`2${t} + 7 = ${fmt(c)}`],text:`Ставимо t замість x².`},
     {lines:[`2${t} = ${fmt(c-7)}`,`${t} = ${fmt(T)}`],text:`Віднімаємо 7 від обох частин і ділимо на 2.`}];
   if(T<0){S.push({lines:[`${N_(`${x}²`)} = ${fmt(T)}`,'коренів немає (∅)'],text:`Повертаємось: x² = ${fmt(T)}. Але t вийшло відʼємним — таким, яким назва бути не може: квадрат не буває відʼємним. Тому коренів немає.`,beyond:COMPLEX(T)});return S;}
@@ -171,7 +171,7 @@ L.stepper($('stC'),{min:0,max:CS.length-1,get:()=>ci,set:v=>{ci=v;D.restart();},
 pick();D.toStart();
 
 /* ---------- 3: pitfalls ---------- */
-L.contrast($('pit1'),{labelA:'повернувся до x',labelB:'зупинився на t',
+L.contrast($('pit1'),{labelA:'повернення до x',labelB:'зупинка на t',
   a:{expr:R_('x = 6'),steps:`3·(6 − 2) + 5 = 17<br>2·(6 − 2) + 9 = 17`,why:'t = 4 означає x − 2 = 4, тож x = 6. Обидві частини дали 17 — корінь.'},
   b:{expr:T_('t = 4'),steps:`підставимо x = 4:<br>3·(4 − 2) + 5 = 11<br>2·(4 − 2) + 9 = 13`,why:'t — наша назва для x − 2, а не x. Число 4 як відповідь не підходить: 11 ≠ 13.'}});
 L.contrast($('pit2'),{labelA:'усюди',labelB:'в одному місці',

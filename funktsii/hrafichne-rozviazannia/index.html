@@ -55,8 +55,8 @@
   <div class="eqbig"><span class="lf">x²</span> = <span class="rg">x + 2</span></div>
   <p><b>Корінь</b> — такий <span class="cx">x</span>, при якому <span class="lf">ліва частина</span> дорівнює <span class="rg">правій</span>.</p>
   <p>Кожну частину можна намалювати як функцію: <span class="lf">y = x²</span> і <span class="rg">y = x + 2</span>. Там, де графіки перетинаються, обидві частини мають однакове значення при тому самому <span class="cx">x</span>.</p>
-  <p>Невідоме як було одне — <span class="cx">x</span>. Щоб намалювати частину, ми самі вводимо нову літеру: позначаємо <span class="cy">y</span> її значення, <span class="lf">y = x²</span>.</p>
-  <p>Так можна, бо <span class="cy">y</span> — лише нова назва для того, що вже є: рівняння від неї не змінюється, нічого не додається й не губиться (докладно — <a href="/rivniannia/nova-zminna/">«Свої позначення»</a>). Тому <span class="cy">y</span> у відповідь не йде. Відповідь — тільки <span class="cx">x</span>, а не пара чисел, як у системі з двома невідомими.</p>
+  <p>Невідоме як було одне — <span class="cx">x</span>. Щоб намалювати частину, ми самі дописуємо літеру <span class="cy">y</span>, якої в умові не було: <span class="lf">y = x²</span> — це підпис «<span class="cy">y</span> — те саме, що x²».</p>
+  <p>Так можна, бо <span class="cy">y</span> — лише підпис до того, що вже є: рівняння від неї не змінюється, нічого не додається й не губиться (докладно — <a href="/rivniannia/nova-zminna/">«Свої позначення»</a>). Тому <span class="cy">y</span> у відповідь не йде. Відповідь — тільки <span class="cx">x</span>, а не пара чисел, як у системі з двома невідомими.</p>
   <p class="muted">Фіолетове на цій сторінці — ліва частина та її графік, помаранчеве — права, синє — x і корені на осі x, зелене — допоміжний y.</p>
 </section>
 
@@ -97,7 +97,7 @@
 
 <section>
   <h2><span class="num">5</span>Перевір себе</h2>
-  <p class="muted">Спершу намалюй сам. Потім відкривай.</p>
+  <p class="muted">Спершу намалюй на папері. Потім відкривай.</p>
   <details><summary>x² = 4</summary><div class="ans">Ліва частина — парабола <span class="m">y = x²</span>, права — горизонтальна пряма <span class="m">y = 4</span>. Перетин у (−2; 4) і (2; 4).<br>Корені: <b>x = −2 або x = 2</b>. Перевірка: <span class="m">(−2)² = 4</span>, <span class="m">2² = 4</span>.</div></details>
   <details><summary>3/x = −x + 4</summary><div class="ans">Гіпербола <span class="m">y = 3/x</span> і пряма <span class="m">y = −x + 4</span> через (0; 4) і (4; 0). Перетин у (1; 3) і (3; 1).<br>Корені: <b>x = 1 або x = 3</b>. Перевірка: <span class="m">3 : 1 = 3</span> і <span class="m">−1 + 4 = 3</span>; <span class="m">3 : 3 = 1</span> і <span class="m">−3 + 4 = 1</span>.</div></details>
   <details><summary>√x = −x</summary><div class="ans">Графік <span class="m">y = √x</span> є лише при x ≥ 0 і лежить не нижче осі x. Пряма <span class="m">y = −x</span> при x &gt; 0 іде під віссю. Спільна точка одна — (0; 0).<br>Корінь: <b>x = 0</b>. Перевірка: <span class="m">√0 = 0</span> і <span class="m">−0 = 0</span>.</div></details>
@@ -166,7 +166,7 @@ function stages(){
   const E=EQ[ei],R=E.shown||E.roots,approx=!!E.shown,S=[];
   S.push({lines:[label(E)],text:`Рівняння з одним невідомим ${X_('x')}. Розвʼязати його — знайти кожен ${X_('x')}, при якому ліва частина дорівнює правій.`});
   S.push({lines:[`ліва: ${LF('y = '+E.l)}`,`права: ${RG('y = '+E.r)}`],
-    text:`Позначаємо значення кожної частини новою літерою ${Y_('y')}. Це лише назва: запис «y = x²» каже, що y — те саме, що x². Рівняння від цього не змінилося, невідоме як було одне — ${X_('x')}.`});
+    text:`Дописуємо до кожної частини літеру ${Y_('y')}, якої в умові не було. Це лише підпис: запис «y = x²» каже, що y — те саме, що x². Рівняння від цього не змінилося, невідоме як було одне — ${X_('x')}.`});
   S.push({lines:[`${LF('y = '+E.l)}: ${E.lp.map(pt).join(', ')}`],text:E.ltext,beyond:E.lbeyond});
   S.push({lines:[`${RG('y = '+E.r)}: ${E.rp.map(pt).join(', ')}`],text:'Права частина — пряма, на тій самій площині. Знову вистачає двох точок.'});
   if(!R.length){
