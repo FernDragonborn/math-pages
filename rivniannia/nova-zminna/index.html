@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Свої позначення: нова літера й підстановка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/lesson.css">
+<script src="/assets/theme.js"></script>
+<style>
+/* marks (docs/internals/colours.md): the unknown x — mark-1; the new letter t and the piece it names — mark-4;
+   the root — mark-3 */
+.cx{color:var(--mark-1);font-weight:700}
+.ct{color:var(--mark-4);font-weight:700}
+.cr{color:var(--mark-3);font-weight:700}
+.nm{background:var(--mark-4-wash);border-radius:4px;padding:0 3px;white-space:nowrap}
+.eqbig{font:700 20px/1.6 var(--font-mono);margin:10px 0 4px}
+#deriv .ln{font-size:16px}
+#cRow[hidden]{display:none}
+/* whole equations on the chips: one per row on a phone, so none breaks in two */
+#pick.palette{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+#pick .chip span{font-size:15px;white-space:nowrap}
+.pit .steps{white-space:normal;overflow:visible;line-height:1.9}
+/* whole equations in the pitfall cards: set smaller than one expression, so they stay on one line at 360 px */
+.pit .expr{font-size:22px}
+.row .lbl{font:600 15px var(--font-mono);color:var(--ink-soft)}
+.calc{font:500 17px/1.9 var(--font-mono);margin:10px 0 4px}
+.verdict{font-size:16px;margin:6px 0 0}
+summary::after{content:"  — розвʼяжи з новою літерою";font:400 13px var(--font-body);color:var(--ink-soft)}
+details[open] summary::after{content:""}
+</style>
+</head>
+<body>
+<nav class="site-bar" aria-label="Навігація сайту">
+  <a class="site-home" href="/">← Усі теми</a>
+  <button class="site-theme" id="site-theme" type="button" aria-label="Перемкнути тему"></button>
+</nav>
+<div class="wrap">
+
+<header>
+  <h1>Свої позначення: нова літера й підстановка</h1>
+  <p class="sub">Шматок рівняння можна назвати своєю літерою, розвʼязати простіше рівняння й повернутися назад. Тут видно, чому так можна і де це ламається.</p>
+  <p class="needs"><b>Щоб зрозуміти цю тему, треба знати:</b> <a href="/rivniannia/terezy-obydvi-chastyny/">Терези: роби з обома частинами однакове</a> <a href="/rivniannia/liniine-rivniannia/">Лінійне рівняння з однією змінною</a> <a href="/stupeni-i-loharyfmy/shcho-take-stupin/">Що таке ступінь</a></p>
+</header>
+
+<section>
+  <h2><span class="num">1</span>Літера — це назва</h2>
+  <p>У рівнянні шматок <span class="nm">x − 2</span> стоїть двічі:</p>
+  <div class="eqbig">3(<span class="nm">x − 2</span>) + 5 = 2(<span class="nm">x − 2</span>) + 9</div>
+  <p>Дамо йому назву: <span class="ct">t</span> = <span class="nm">x − 2</span>. Тепер усюди, де стоїть <span class="ct">t</span>, мається на увазі <span class="nm">x − 2</span>.</p>
+  <div class="eqbig">3<span class="ct">t</span> + 5 = 2<span class="ct">t</span> + 9</div>
+  <p>Рівняння від цього не змінилося: ми не додали й не забрали жодного числа, лише записали те саме коротше.</p>
+  <p>Тому вводити свої літери можна. Треба тільки три речі:</p>
+  <p>— замінити шматок <b>усюди</b>, де він стоїть;<br>
+     — памʼятати, що <span class="ct">t</span> означає, і <b>повернутися</b> до <span class="cx">x</span> наприкінці;<br>
+     — не забути <b>умову</b>, яку несе назва: якщо <span class="ct">t</span> = x², то <span class="ct">t</span> не буває відʼємним.</p>
+  <p class="muted">Синє на цій сторінці — невідоме x, помаранчеве — нова літера t і шматок, який вона позначає, зелене — корінь.</p>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Розвʼязуємо з новою літерою</h2>
+  <p>Обери рівняння.</p>
+  <div id="pick"></div>
+  <div class="row" id="cRow" hidden><span class="lbl">права частина:</span>
+    <span class="stepper" id="stC"><button type="button" aria-label="Менше">−</button><output></output><button type="button" aria-label="Більше">+</button></span>
+  </div>
+  <div class="row">
+    <button class="btn main" type="button" id="next"></button>
+    <button class="btn" type="button" id="reset">Згорнути назад</button>
+  </div>
+  <div class="deriv" id="deriv" aria-live="polite"></div>
+</section>
+
+<section>
+  <h2><span class="num">3</span>Де ламається</h2>
+  <p>Перша пастка — зупинитися на <span class="ct">t</span>. У рівнянні 3(x − 2) + 5 = 2(x − 2) + 9 вийшло t = 4. Що писати у відповідь?</p>
+  <div id="pit1"></div>
+  <p style="margin-top:16px">Друга — замінити шматок не всюди:</p>
+  <div id="pit2"></div>
+  <div class="warn"><b>Звідси правило:</b> нова літера — лише назва. Замінюй шматок усюди, памʼятай умову, яку несе назва, а наприкінці повертайся до x і перевіряй корінь у початковому рівнянні.</div>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Навіщо це: підстановка в обидва боки</h2>
+  <p>Назвати шматок літерою — це підстановка «літера замість виразу». Перевірка кореня — та сама дія навпаки: замість літери пишеш число, якому вона дорівнює.</p>
+  <div class="row"><span class="lbl">x =</span>
+    <span class="stepper" id="stX"><button type="button" aria-label="Менше">−</button><output></output><button type="button" aria-label="Більше">+</button></span>
+  </div>
+  <div class="calc" id="calc" aria-live="polite"></div>
+  <p class="verdict" id="verdict"></p>
+  <p>Це вже траплялося на сайті й ще трапиться:</p>
+  <p>— у <a href="/funktsii/hrafichne-rozviazannia/">графічному розвʼязанні</a> кожну частину рівняння називають літерою y, щоб її намалювати;<br>
+     — у <a href="/rivniannia/systemy-rivnian/">системах</a> методом підстановки ставлять замість y вираз, якому він дорівнює, і лишається одне невідоме;<br>
+     — у 8 класі так розвʼязують x⁴ − 5x² + 4 = 0: назва t = x² робить його квадратним.</p>
+</section>
+
+<section>
+  <h2><span class="num">5</span>Перевір себе</h2>
+  <p class="muted">Спершу розвʼяжи сам. Потім відкривай.</p>
+  <details><summary>5(x + 3) − 4 = 2(x + 3) + 11</summary><div class="ans">Назва <span class="m">t = x + 3</span>: <span class="m">5t − 4 = 2t + 11</span>, <span class="m">3t = 15</span>, <span class="m">t = 5</span>.<br>Повертаємось: <span class="m">x + 3 = 5</span>, <b>x = 2</b>. Перевірка: <span class="m">5·5 − 4 = 21</span> і <span class="m">2·5 + 11 = 21</span>.</div></details>
+  <details><summary>(x − 1)² = 16</summary><div class="ans">Назва <span class="m">t = x − 1</span>: <span class="m">t² = 16</span>, тож <span class="m">t = 4</span> або <span class="m">t = −4</span>.<br>Повертаємось: <span class="m">x − 1 = 4</span> або <span class="m">x − 1 = −4</span>, <b>x = 5 або x = −3</b>. Перевірка: <span class="m">(5 − 1)² = 16</span>, <span class="m">(−3 − 1)² = 16</span>.</div></details>
+  <details><summary>3x² − 5 = −11</summary><div class="ans">Назва <span class="m">t = x²</span>, і памʼятаємо: t не буває відʼємним. <span class="m">3t = −6</span>, <span class="m">t = −2</span>.<br>Але x² = −2 не буває: квадрат не відʼємний. <b>Коренів немає (∅)</b>.</div></details>
+</section>
+
+<div class="rule">
+  <b>Коротко:</b><br>
+  Шматок рівняння можна назвати своєю літерою: t = x − 2.<br>
+  Замінюй його всюди й памʼятай умову назви: t = x² не буває відʼємним.<br>
+  Знайшов t — повертайся до x і перевір корінь підстановкою.<br><br>
+  Однакове з обома частинами — <a href="../terezy-obydvi-chastyny/">«Терези»</a>, лінійне рівняння до кінця — <a href="../liniine-rivniannia/">«Лінійне рівняння з однією змінною»</a>.<br>
+  Підстановка в системі — <a href="../systemy-rivnian/">«Системи лінійних рівнянь»</a>, своя літера y для графіка — <a href="/funktsii/hrafichne-rozviazannia/">«Графічне розвʼязання рівнянь»</a>.
+</div>
+
+</div>
+<script src="/assets/lesson.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id), M=L.MINUS, fmt=v=>L.fmt(v===0?0:v), par=v=>v<0?`(${fmt(v)})`:fmt(v);
+const X_=t=>`<span class="cx">${t}</span>`, T_=t=>`<span class="ct">${t}</span>`, R_=t=>`<span class="cr">${t}</span>`, N_=t=>`<span class="nm">${t}</span>`;
+const t=T_('t'), x=X_('x');
+const COMPLEX=v=>L.beyond(`Серед комплексних чисел такий x є: з числом i, у якого i² = −1, це i√${fmt(-v)} і −i√${fmt(-v)}. Але школа працює з дійсними числами, а там квадрат не відʼємний.`,'https://uk.wikipedia.org/wiki/Уявна_одиниця','Уявна одиниця');
+
+/* ---------- 2: the main derivation ---------- */
+// third variant: 2x² + 7 = c, with c chosen so that t = (c − 7) : 2 is whole and, when positive, a square
+const CS=[1,3,5,7,9,15,25];let ci=5;
+const EQ=[
+  {sub:'шматок двічі',label:'3(x − 2) + 5 = 2(x − 2) + 9'},
+  {sub:'квадрат шматка',label:'(x + 1)² = 9'},
+  {sub:'назва з умовою',label:'2x² + 7 = …'}
+];
+let ei=0;
+function stages(){
+  if(ei===0)return[
+    {lines:[`3(${N_(`${x} − 2`)}) + 5 = 2(${N_(`${x} − 2`)}) + 9`],text:`Шматок x − 2 стоїть двічі. Можна розкрити дужки, але простіше дати йому свою назву.`},
+    {lines:[`${t} = ${N_(`${x} − 2`)}`],text:`Позначаємо x − 2 новою літерою t. Це лише назва: де стоїть t, там мається на увазі x − 2.`},
+    {lines:[`3${t} + 5 = 2${t} + 9`],text:`Ставимо t на обидва місця, де стояв x − 2. Рівняння те саме, тільки записане коротше.`},
+    {lines:[`3${t} − 2${t} = 9 − 5`,`${t} = 4`],text:`Звичайне лінійне рівняння: віднімаємо від обох частин 2t і 5.`},
+    {lines:[`${N_(`${x} − 2`)} = 4`],text:`t — ще не відповідь: питали про x. Повертаємось: t — це x − 2.`},
+    {lines:[R_('x = 6')],text:`Додаємо 2 до обох частин.`},
+    {lines:[`${X_('x = 6')}: 3·(6 − 2) + 5 = 17 і 2·(6 − 2) + 9 = 17 ✓`],text:`Перевіряємо в початковому рівнянні: обидві частини дали 17, корінь справжній.`}];
+  if(ei===1)return[
+    {lines:[`(${N_(`${x} + 1`)})² = 9`],text:`У квадраті стоїть цілий шматок x + 1. Назвемо його.`},
+    {lines:[`${t} = ${N_(`${x} + 1`)}`],text:`Позначаємо x + 1 літерою t.`},
+    {lines:[`${t}² = 9`],text:`Тепер видно, що шукаємо: число, квадрат якого 9.`},
+    {lines:[`${t} = 3 або ${t} = ${M}3`],text:`Таких чисел два: 3² = 9 і (−3)² = 9. Відʼємне легко загубити.`},
+    {lines:[`${N_(`${x} + 1`)} = 3 або ${N_(`${x} + 1`)} = ${M}3`],text:`Повертаємось до x: кожне значення t дає своє рівняння.`},
+    {lines:[`${R_('x = 2')} або ${R_(`x = ${M}4`)}`],text:`Віднімаємо 1 від обох частин у кожному.`},
+    {lines:[`${X_('x = 2')}: (2 + 1)² = 9 ✓`,`${X_(`x = ${M}4`)}: (${M}4 + 1)² = (${M}3)² = 9 ✓`],text:`Обидва корені підходять.`}];
+  const c=CS[ci],T=(c-7)/2,S=[
+    {lines:[`2${N_(`${x}²`)} + 7 = ${fmt(c)}`],text:`Тут шматок — x². Назвемо його, але з однією умовою.`},
+    {lines:[`${t} = ${N_(`${x}²`)}, ${t} ≥ 0`],text:`Позначаємо x² літерою t. Квадрат не буває відʼємним, тож і t не може бути відʼємним: цю умову назва несе з собою.`},
+    {lines:[`2${t} + 7 = ${fmt(c)}`],text:`Ставимо t замість x².`},
+    {lines:[`2${t} = ${fmt(c-7)}`,`${t} = ${fmt(T)}`],text:`Віднімаємо 7 від обох частин і ділимо на 2.`}];
+  if(T<0){S.push({lines:[`${N_(`${x}²`)} = ${fmt(T)}`,'коренів немає (∅)'],text:`Повертаємось: x² = ${fmt(T)}. Але t вийшло відʼємним — таким, яким назва бути не може: квадрат не буває відʼємним. Тому коренів немає.`,beyond:COMPLEX(T)});return S;}
+  if(T===0){S.push({lines:[`${N_(`${x}²`)} = 0`],text:`Повертаємось: x² = 0. Квадрат дорівнює нулю лише в нуля.`},
+    {lines:[R_('x = 0')],text:''},
+    {lines:[`${X_('x = 0')}: 2·0² + 7 = 7 ✓`],text:`Корінь один.`});return S;}
+  const r=Math.sqrt(T);
+  S.push({lines:[`${N_(`${x}²`)} = ${fmt(T)}`],text:`t = ${fmt(T)} не відʼємне, умова виконана. Повертаємось: x² = ${fmt(T)}.`},
+    {lines:[`${R_('x = '+fmt(r))} або ${R_(`x = ${M}${fmt(r)}`)}`],text:`Квадрат ${fmt(T)} дають два числа: ${fmt(r)} і ${M}${fmt(r)}.`},
+    {lines:[`${X_('x = ±'+fmt(r))}: 2·${fmt(T)} + 7 = ${fmt(c)} ✓`],text:`Обидва дають x² = ${fmt(T)}, тож обидва підходять.`});
+  return S;
+}
+const D=L.derivation({box:$('deriv'),next:$('next'),reset:$('reset'),stages,first:'Розвʼязати →',more:'Далі →',mark:''});
+function pick(){L.chips($('pick'),EQ.map((E,i)=>({v:i,sub:E.sub,label:E.label})),ei,v=>{ei=v;pick();$('cRow').hidden=ei!==2;D.toStart();})}
+L.stepper($('stC'),{min:0,max:CS.length-1,get:()=>ci,set:v=>{ci=v;D.restart();},show:i=>fmt(CS[i])});
+pick();D.toStart();
+
+/* ---------- 3: pitfalls ---------- */
+L.contrast($('pit1'),{labelA:'повернувся до x',labelB:'зупинився на t',
+  a:{expr:R_('x = 6'),steps:`3·(6 − 2) + 5 = 17<br>2·(6 − 2) + 9 = 17`,why:'t = 4 означає x − 2 = 4, тож x = 6. Обидві частини дали 17 — корінь.'},
+  b:{expr:T_('t = 4'),steps:`підставимо x = 4:<br>3·(4 − 2) + 5 = 11<br>2·(4 − 2) + 9 = 13`,why:'t — наша назва для x − 2, а не x. Число 4 як відповідь не підходить: 11 ≠ 13.'}});
+L.contrast($('pit2'),{labelA:'усюди',labelB:'в одному місці',
+  a:{expr:`3${t} + 5 = 2${t} + 9`,steps:`одна літера — t`,why:'Шматок x − 2 замінено в обох місцях. Лишилася одна літера, і рівняння розвʼязується.'},
+  b:{expr:`3${t} + 5 = 2(${x} − 2) + 9`,steps:`дві літери — t і x`,why:'Замінили тільки ліворуч. Тепер у рівнянні дві різні літери, і з нього t не знайти. Назву ставлять усюди, де стоїть позначений шматок.'}});
+
+/* ---------- 4: substitution the other way: a number for the letter ---------- */
+(function(){let xv=0;
+  function draw(){const tv=xv-2,l=3*tv+5,r=2*tv+9;
+    $('calc').innerHTML=`${X_('x = '+fmt(xv))}<br>${t} = ${x} − 2 = ${par(xv)} − 2 = ${T_(fmt(tv))}<br>ліва: 3·${par(tv)} + 5 = ${fmt(l)}<br>права: 2·${par(tv)} + 9 = ${fmt(r)}`;
+    $('verdict').innerHTML=l===r?`Частини рівні: ${R_('x = 6')} — корінь.`:`${fmt(l)} ≠ ${fmt(r)}: x = ${fmt(xv)} не корінь. Частини зрівняються лише при x = 6.`;}
+  L.stepper($('stX'),{min:-3,max:10,get:()=>xv,set:v=>{xv=v;draw();}});draw();
+})();
+})();
+</script>
+</body>
+</html>
