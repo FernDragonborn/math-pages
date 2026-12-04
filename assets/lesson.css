@@ -107,6 +107,14 @@ summary::-webkit-details-marker{display:none}
 .grp-items{border-bottom:2px solid currentColor;padding-bottom:4px;color:var(--ink)}
 .grp-cap{font:600 12px/1.6 var(--font-body);white-space:nowrap}
 /* a coordinate plane drawn by L.plot: x — mark 1, y and the graph — mark 3 */
+/* pictures instead of paragraphs (AGENTS.md ▸ Учень не читає): an arrow line between stages of one idea,
+   a table "x goes in, y comes out", and the frame for the one idea of a page — framed in x's mark, not in red */
+.flow{font:600 15px var(--font-body);color:var(--ink-soft);margin:2px 0}
+.tv{border-collapse:collapse;font:600 15px var(--font-mono);margin:2px 0}
+.tv th,.tv td{border:1px solid var(--card-line);padding:3px 8px;text-align:center;white-space:nowrap}
+.tv th{font-weight:700;text-align:left}
+.key{border:2px solid var(--mark-1);background:var(--mark-1-wash);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:16px}
+.key-h{font:700 20px var(--font-display);color:var(--mark-1);margin-bottom:4px}
 .plot{display:block;width:100%;max-width:420px;height:auto;margin:10px auto 0;user-select:none;-webkit-user-select:none}
 .plot .gl{stroke:var(--grid);stroke-width:1}
 .plot .ax{stroke:var(--ink-soft);stroke-width:1.5}
@@ -122,6 +130,8 @@ summary::-webkit-details-marker{display:none}
 .plot .po{fill:var(--card);stroke:var(--ink);stroke-width:2}
 .plot .end{fill:var(--mark-3)}
 .plot .band{fill:var(--mark-1-wash)}
+.plot .halo{fill:var(--mark-1-wash);stroke:var(--mark-1);stroke-width:2}
+.plot .tg{font:700 12.5px var(--font-mono);fill:var(--mark-1);text-anchor:middle;stroke:var(--card);stroke-width:4;paint-order:stroke;stroke-linejoin:round}
 /* a slider with its value. The label has a fixed width: one that grows with the value would shrink the slider under
    the finger and throw the value about */
 .ctl{display:flex;align-items:center;gap:10px;font:600 15px var(--font-mono);margin:10px 0}

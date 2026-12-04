@@ -34,23 +34,8 @@
 #pick .chip span{white-space:nowrap;font-size:14px}
 /* the answers in the first pitfall are a whole line each, so they are set smaller than one expression */
 #pit1 .expr{font-size:22px}
-/* the split: one y over both parts, a curly brace like a system — the picture of "each part is a graph" */
-.split{display:flex;align-items:center;gap:4px;font:700 24px var(--font-mono);margin:4px 0}
-.split .br{font-size:2.3em;font-weight:300;line-height:1;margin:0 2px 0 4px;transform:translateY(-.04em)}
-.split .two{display:flex;flex-direction:column;gap:4px}
-#deriv .split{font-size:19px}
-.flow{font:600 15px var(--font-body);color:var(--ink-soft);margin:2px 0}
-/* points of a part: x is put in, y comes out */
-.tv{border-collapse:collapse;font:600 15px var(--font-mono);margin:2px 0}
-.tv th,.tv td{border:1px solid var(--card-line);padding:3px 8px;text-align:center;white-space:nowrap}
-.tv th{font-weight:700;text-align:left}
 #deriv .nw{white-space:nowrap}
-/* the one idea of the page: a crossing is a solution, its x is the root; framed in x's mark, not in red */
-.key{border:2px solid var(--mark-1);background:var(--mark-1-wash);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:16px}
-.key-h{font:700 20px var(--font-display);color:var(--mark-1);margin-bottom:4px}
 .key .eqbig{margin:6px 0 0}
-.plot .halo{fill:var(--mark-1-wash);stroke:var(--mark-1);stroke-width:2}
-.plot .tg{font:700 12.5px var(--font-mono);fill:var(--mark-1);text-anchor:middle;stroke:var(--card);stroke-width:4;paint-order:stroke;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -70,7 +55,7 @@
   <h2><span class="num">1</span>Дві частини — два графіки</h2>
   <div class="eqbig"><span class="lf">x²</span> = <span class="rg">x + 2</span></div>
   <div class="flow">↓ кожна частина — свій графік</div>
-  <div class="split"><span class="cy">y</span> =<span class="br">{</span><span class="two"><span class="lf">x²</span><span class="rg">x + 2</span></span></div>
+  <div class="eqbig"><span class="cy">y</span> = <span class="sys"><span class="lf">x²</span><span class="rg">x + 2</span></span></div>
   <div class="flow">↓ малюємо обидва на одній площині</div>
   <svg class="plot" id="plot0" aria-hidden="true"></svg>
   <p class="legend"><span class="lf">y = x²</span><span class="rg">y = x + 2</span></p>
@@ -188,7 +173,7 @@ const EQ=[
 ];
 let ei=1, stage=1;
 const label=E=>`${LF(E.l)} = ${RG(E.r)}`;
-const split=E=>`<span class="split">${Y_('y')} =<span class="br">{</span><span class="two">${LF(E.l)}${RG(E.r)}</span></span>`;
+const split=E=>`${Y_('y')} = <span class="sys">${LF(E.l)}${RG(E.r)}</span>`;
 // x goes in, y comes out: a two-row table under the part's formula
 const table=(pts,f,C)=>`<table class="tv"><tr><th>${X_('x')}</th>${pts.map(([x])=>`<td>${X_(fmt(x))}</td>`).join('')}</tr>`+
   `<tr><th>${C('y = '+f)}</th>${pts.map(([,y])=>`<td>${C(fmt(y))}</td>`).join('')}</tr></table>`;
