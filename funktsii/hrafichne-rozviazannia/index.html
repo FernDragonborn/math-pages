@@ -34,6 +34,18 @@
 #pick .chip span{white-space:nowrap;font-size:14px}
 /* the answers in the first pitfall are a whole line each, so they are set smaller than one expression */
 #pit1 .expr{font-size:22px}
+/* the split: one y over both parts, a curly brace like a system — the picture of "each part is a graph" */
+.split{display:flex;align-items:center;gap:4px;font:700 24px var(--font-mono);margin:4px 0}
+.split .br{font-size:2.3em;font-weight:300;line-height:1;margin:0 2px 0 4px;transform:translateY(-.04em)}
+.split .two{display:flex;flex-direction:column;gap:4px}
+#deriv .split{font-size:19px}
+.flow{font:600 15px var(--font-body);color:var(--ink-soft);margin:2px 0}
+/* points of a part: x is put in, y comes out */
+.tv{border-collapse:collapse;font:600 15px var(--font-mono);margin:2px 0}
+.tv th,.tv td{border:1px solid var(--card-line);padding:3px 8px;text-align:center;white-space:nowrap}
+.tv th{font-weight:700;text-align:left}
+#deriv .nw{white-space:nowrap}
+.plot .tg{font:700 12.5px var(--font-mono);fill:var(--mark-1);text-anchor:middle;stroke:var(--card);stroke-width:4;paint-order:stroke;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -51,13 +63,15 @@
 
 <section>
   <h2><span class="num">1</span>Дві частини — два графіки</h2>
-  <p>У рівнянні дві частини: ліва й права.</p>
   <div class="eqbig"><span class="lf">x²</span> = <span class="rg">x + 2</span></div>
-  <p><b>Корінь</b> — такий <span class="cx">x</span>, при якому <span class="lf">ліва частина</span> дорівнює <span class="rg">правій</span>.</p>
-  <p>Кожну частину можна намалювати як функцію: <span class="lf">y = x²</span> і <span class="rg">y = x + 2</span>. Там, де графіки перетинаються, обидві частини мають однакове значення при тому самому <span class="cx">x</span>.</p>
-  <p>Невідоме як було одне — <span class="cx">x</span>. Щоб намалювати частину, ми самі дописуємо літеру <span class="cy">y</span>, якої в умові не було: <span class="lf">y = x²</span> — це підпис «<span class="cy">y</span> — те саме, що x²».</p>
-  <p>Так можна, бо <span class="cy">y</span> — лише підпис до того, що вже є: рівняння від неї не змінюється, нічого не додається й не губиться (докладно — <a href="/rivniannia/nova-zminna/">«Свої позначення»</a>). Тому <span class="cy">y</span> у відповідь не йде. Відповідь — тільки <span class="cx">x</span>, а не пара чисел, як у системі з двома невідомими.</p>
-  <p class="muted">Фіолетове на цій сторінці — ліва частина та її графік, помаранчеве — права, синє — x і корені на осі x, зелене — допоміжний y.</p>
+  <div class="flow">↓ кожна частина — свій графік</div>
+  <div class="split"><span class="cy">y</span> =<span class="br">{</span><span class="two"><span class="lf">x²</span><span class="rg">x + 2</span></span></div>
+  <div class="flow">↓ малюємо обидва на одній площині</div>
+  <svg class="plot" id="plot0" aria-hidden="true"></svg>
+  <p class="legend"><span class="lf">y = x²</span><span class="rg">y = x + 2</span></p>
+  <div class="flow">↓ де графіки перетнулися, ліва = права</div>
+  <div class="eqbig"><span class="cx">x = −1</span> або <span class="cx">x = 2</span></div>
+  <p class="muted"><span class="cy">y</span> дописали ми самі, в умові її не було: це лише підпис (<a href="/rivniannia/nova-zminna/">«Свої позначення»</a>). У відповідь іде тільки <span class="cx">x</span>.</p>
 </section>
 
 <section>
@@ -122,11 +136,14 @@
 const $=id=>document.getElementById(id), M=L.MINUS;
 const fmt=v=>L.fmt(Math.abs(v)<1e-9?0:v), par=v=>v<0?`(${fmt(v)})`:fmt(v);
 const Y_=t=>`<span class="cy">${t}</span>`, LF=t=>`<span class="lf">${t}</span>`, RG=t=>`<span class="rg">${t}</span>`, X_=t=>`<span class="cx">${t}</span>`;
-const pt=([x,y])=>`(${X_(fmt(x))}; ${Y_(fmt(y))})`;
+const pt=([x,y])=>`<span class="nw">(${X_(fmt(x))}; ${Y_(fmt(y))})</span>`;
 const WIN={xmin:-4,xmax:5,ymin:-4,ymax:6,U:30};
 // a crossing that sits almost on the x axis would cover its own root dot, so that root is named in the text only
 const ROOM=.55;
 function root(P,x,y){P.seg(x,0,x,y,'pj');if(Math.abs(y)>=ROOM)P.dot(x,0,'px',6)}
+// the root written on the plot, on the other side of the axis from its crossing, so it stays off the dashed foot
+function tag(svg,W,x,y,t,low=0){const e=document.createElementNS('http://www.w3.org/2000/svg','text');
+  e.setAttribute('x',26+(x-W.xmin)*W.U);e.setAttribute('y',18+W.ymax*W.U+(y<0?-8:17)+low);e.setAttribute('class','tg');e.textContent=t;svg.appendChild(e)}
 const COMPLEX=L.beyond('Серед комплексних чисел корені є: з числом i, у якого i² = −1, це 1 + i√2 і 1 − i√2. Але точок на площині x, y для них немає, тож і перетину графіків немає.','https://uk.wikipedia.org/wiki/Уявна_одиниця','Уявна одиниця');
 const DIV0=L.beyond('У вищій математиці ділення на нуль зазвичай дає нескінченність: чим ближче x до нуля, тим вище чи нижче йде гілка. Школа з нескінченністю як з числом не працює, тому точки при x = 0 немає.','https://en.wikipedia.org/wiki/Division_by_zero','Division by zero, англійською','en');
 const SQRTNEG=L.beyond('Серед комплексних чисел корінь з відʼємного існує: √(−4) = 2i, де i² = −1. Але точки на площині x, y для нього немає.','https://uk.wikipedia.org/wiki/Уявна_одиниця','Уявна одиниця');
@@ -137,50 +154,55 @@ const EQ=[
   {sub:'дві прямі',l:'2x − 1',r:'−x + 5',f:x=>2*x-1,g:x=>-x+5,lname:'пряма',rname:'пряма',
    lp:[[0,-1],[2,3]],rp:[[0,5],[4,1]],roots:[[2,3]],
    checks:['2·2 − 1 = 3 і −2 + 5 = 3'],
-   ltext:'Ліва частина — пряма. Для прямої вистачає двох точок.'},
+   ltext:'Пряма: вистачає двох точок.'},
   {sub:'парабола й пряма',l:'x²',r:'x + 2',f:x=>x*x,g:x=>x+2,lname:'парабола',rname:'пряма',
    lp:[[-2,4],[-1,1],[0,0],[1,1],[2,4]],rp:[[-2,0],[0,2]],roots:[[-1,1],[2,4]],
    checks:['(−1)² = 1 і −1 + 2 = 1','2² = 4 і 2 + 2 = 4'],
-   ltext:'Ліва частина — парабола. Будуємо за точками, як будь-який графік, і зʼєднуємо плавно.'},
+   ltext:'Парабола: ставимо точки й зʼєднуємо плавно.'},
   {sub:'гіпербола й пряма',l:'6/x',r:'x + 1',f:x=>6/x,g:x=>x+1,lname:'гіпербола',rname:'пряма',breaks:[0],
    lp:[[-3,-2],[-2,-3],[1,6],[2,3],[3,2]],rp:[[-1,0],[0,1]],roots:[[-3,-2],[2,3]],
    checks:['6 : (−3) = −2 і −3 + 1 = −2','6 : 2 = 3 і 2 + 1 = 3'],
-   ltext:'Ліва частина — гіпербола, дві гілки. При x = 0 точки немає: на нуль ділити не можна, бо немає числа, яке після множення на 0 дасть 6.',lbeyond:DIV0},
+   ltext:'Гіпербола, дві гілки. При x = 0 точки немає: на нуль не ділять.',lbeyond:DIV0},
   {sub:'корінь і пряма',l:'√x',r:'x − 2',f:x=>x>=0?Math.sqrt(x):NaN,g:x=>x-2,lname:'півпарабола',rname:'пряма',
    lp:[[0,0],[1,1],[4,2]],rp:[[0,-2],[2,0]],roots:[[4,2]],
    checks:['√4 = 2 і 4 − 2 = 2'],
-   ltext:'Ліва частина — графік кореня. Він починається в нулі: при відʼємному x кореня немає, бо квадрат не буває відʼємним.',lbeyond:SQRTNEG},
+   ltext:'Починається в нулі: з відʼємного x кореня немає.',lbeyond:SQRTNEG},
   {sub:'немає перетину',l:'x²',r:'2x − 3',f:x=>x*x,g:x=>2*x-3,lname:'парабола',rname:'пряма',
    lp:[[-2,4],[-1,1],[0,0],[1,1],[2,4]],rp:[[0,-3],[3,3]],roots:[],
-   ltext:'Ліва частина — парабола. Будуємо за точками й зʼєднуємо плавно.'},
+   ltext:'Парабола: ставимо точки й зʼєднуємо плавно.'},
   {sub:'корені не цілі',l:'x²',r:'x + 1',f:x=>x*x,g:x=>x+1,lname:'парабола',rname:'пряма',
    lp:[[-2,4],[-1,1],[0,0],[1,1],[2,4]],rp:[[-1,0],[0,1]],
    roots:[[(1-Math.sqrt(5))/2,(3-Math.sqrt(5))/2],[(1+Math.sqrt(5))/2,(3+Math.sqrt(5))/2]],
    shown:[[-0.6,0.4],[1.6,2.6]],
    checks:['(−0,6)² = 0,36, а −0,6 + 1 = 0,4','1,6² = 2,56, а 1,6 + 1 = 2,6'],
-   ltext:'Ліва частина — парабола. Будуємо за точками й зʼєднуємо плавно.'}
+   ltext:'Парабола: ставимо точки й зʼєднуємо плавно.'}
 ];
 let ei=1, stage=1;
 const label=E=>`${LF(E.l)} = ${RG(E.r)}`;
+const split=E=>`<span class="split">${Y_('y')} =<span class="br">{</span><span class="two">${LF(E.l)}${RG(E.r)}</span></span>`;
+// x goes in, y comes out: a two-row table under the part's formula
+const table=(pts,f,C)=>`<table class="tv"><tr><th>${X_('x')}</th>${pts.map(([x])=>`<td>${X_(fmt(x))}</td>`).join('')}</tr>`+
+  `<tr><th>${C('y = '+f)}</th>${pts.map(([,y])=>`<td>${C(fmt(y))}</td>`).join('')}</tr></table>`;
 function stages(){
   const E=EQ[ei],R=E.shown||E.roots,approx=!!E.shown,S=[];
-  S.push({lines:[label(E)],text:`Рівняння з одним невідомим ${X_('x')}. Розвʼязати його — знайти кожен ${X_('x')}, при якому ліва частина дорівнює правій.`});
-  S.push({lines:[`ліва: ${LF('y = '+E.l)}`,`права: ${RG('y = '+E.r)}`],
-    text:`Дописуємо до кожної частини літеру ${Y_('y')}, якої в умові не було. Це лише підпис: запис «y = x²» каже, що y — те саме, що x². Рівняння від цього не змінилося, невідоме як було одне — ${X_('x')}.`});
-  S.push({lines:[`${LF('y = '+E.l)}: ${E.lp.map(pt).join(', ')}`],text:E.ltext,beyond:E.lbeyond});
-  S.push({lines:[`${RG('y = '+E.r)}: ${E.rp.map(pt).join(', ')}`],text:'Права частина — пряма, на тій самій площині. Знову вистачає двох точок.'});
+  S.push({lines:[label(E)],text:`Шукаємо ${X_('x')}, при якому ${LF('ліва')} = ${RG('права')}.`});
+  S.push({lines:[split(E)],text:`Кожна частина — свій графік. ${Y_('y')} — лише підпис, у відповідь не йде.`});
+  S.push({lines:[table(E.lp,E.l,LF)],text:E.ltext,beyond:E.lbeyond});
+  S.push({lines:[table(E.rp,E.r,RG)],text:'Пряма: вистачає двох точок.'});
   if(!R.length){
-    S.push({lines:['спільних точок немає'],text:'Парабола скрізь вище за пряму, і що далі від середини, то більше вони розходяться.'});
+    S.push({lines:['спільних точок немає'],text:'Парабола скрізь вище за пряму.'});
     S.push({lines:['ліва − права = x² − 2x + 3','= (x − 1)² + 2 ≥ 2','коренів немає (∅)'],
-      text:'Перевіримо без малюнка: різниця частин — квадрат плюс 2. Квадрат не буває відʼємним, тож ліва частина завжди більша за праву щонайменше на 2, і рівності не буває.',beyond:COMPLEX});
+      text:'Без малюнка: квадрат не буває відʼємним, тож ліва завжди більша щонайменше на 2.',beyond:COMPLEX});
     return S;
   }
   S.push({lines:[(approx?'перетин приблизно: ':'перетин: ')+R.map(pt).join(' і ')],
-    text:`У точці перетину обидва графіки на одній висоті при тому самому x. Отже, при цьому x ліва частина дорівнює правій.`+(approx?' Тут точки лягли між лініями сітки, тож координати видно лише приблизно.':'')});
+    text:`Тут обидві частини однакові.`+(approx?' Точки між лініями сітки — координати приблизні.':'')});
   S.push({lines:[R.map(([x])=>X_('x '+(approx?'≈ ':'= ')+fmt(x))).join(' або ')],
-    text:`Корінь — тільки x кожної точки: спускаємось від неї на вісь x. Число ${Y_('y')} — спільне значення обох частин, у відповідь воно не йде.`+(R.length===1?' Точка перетину одна, тож корінь один.':'')});
-  S.push({lines:E.checks.map((c,i)=>`${X_('x = '+fmt(R[i][0]))}: ${c}`+(approx?'':' ✓')),
-    text:approx?'Майже, але не рівно: корені з малюнка наближені. Точні — (1 − √5)/2 ≈ −0,618 і (1 + √5)/2 ≈ 1,618; так їх дає формула коренів квадратного рівняння.':'Малюнок буває неточним, тому кожен корінь перевіряємо підстановкою: обидві частини дали те саме число, отже корінь справжній.'});
+    text:`Корінь — ${X_('x')} точки: спускаємось на вісь x.`});
+  // "left = value" and "right = value" joined into one chain: left = 3 = right, or 0,36 ≈ 0,4 when read off the picture
+  S.push({lines:E.checks.map((c,i)=>{const [a,b]=c.split(/ і |, а /),[la,va]=a.split(' = '),[rb,vb]=b.split(' = ');
+    return `<span class="nw">${X_('x = '+fmt(R[i][0]))}:</span> <span class="nw">${LF(la)} = ${va}</span> <span class="nw">${va===vb?'=':'≈ '+vb+' ='} ${RG(rb)}${approx?'':' ✓'}</span>`}),
+    text:approx?'Майже, але не рівно: з малюнка корені наближені. Точні — (1 ± √5)/2, з формули коренів.':'Підставляємо: обидві частини дали те саме число ✓'});
   return S;
 }
 const D=L.derivation({box:$('deriv'),next:$('next'),reset:$('reset'),stages,first:'Розвʼязати →',more:'Далі →',mark:''});
@@ -193,11 +215,16 @@ function draw(){
   if(stage>=4){P.curve(E.g,'cv2');leg.push(RG('y = '+E.r))}
   if(stage===3)E.lp.forEach(p=>P.dot(p[0],p[1],'ptl',5));
   if(stage===4)E.rp.forEach(p=>P.dot(p[0],p[1],'pt2',5));
-  if(stage>=5)E.roots.forEach(([x,y])=>{if(stage>=6)root(P,x,y);P.dot(x,y,'po',6)});
+  if(stage>=5)E.roots.forEach(([x,y],i)=>{if(stage>=6){root(P,x,y);const sx=(E.shown||E.roots)[i][0];const nb=E.roots[i+1],low=nb&&nb[0]-x<2.6?16:0;tag($('plot'),WIN,x,y,'x '+(E.shown?'≈ ':'= ')+fmt(sx),low)}P.dot(x,y,'po',6)});
   $('legend').innerHTML=leg.join('');
 }
 function pick(){L.chips($('pick'),EQ.map((E,i)=>({v:i,sub:E.sub,label:`${E.l} = ${E.r}`})),ei,v=>{ei=v;stage=1;pick();D.toStart();draw()})}
 pick();D.toStart();draw();
+
+/* ---------- 1: the whole idea on x² = x + 2 ---------- */
+(function(){const W={xmin:-3,xmax:3,ymin:-1,ymax:5,U:40},P=L.plot($('plot0'),W);
+  P.curve(x=>x*x,'cvl');P.curve(x=>x+2,'cv2');
+  [[-1,1],[2,4]].forEach(([x,y])=>{root(P,x,y);P.dot(x,y,'po',6);tag($('plot0'),W,x,y,'x = '+fmt(x))})})();
 
 /* ---------- 3: pitfalls ---------- */
 L.contrast($('pit1'),{labelA:'тільки x',labelB:'точки',
