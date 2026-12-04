@@ -532,7 +532,10 @@ footer a{color:inherit}
       // with a route picked, the line stays faint and only the stretches between route stations light up
       if(!route||l.seq.length===1){g+=`<path class="ln${on?'':' dim'}" stroke="${l.t.c}" d="${d}"/>`;return;}
       g+=`<path class="ln dim" stroke="${l.t.c}" d="${d}"/>`;
-      for(let i=1;i<pts.length;i++)if(route.has(l.seq[i-1])&&route.has(l.seq[i])&&G.start[i-1]!=null)
+      // the whole ride from the first route station of the line to its last one: a station the line only passes
+      // through on the way stays dim, but the track through it is lit, or the route would break there
+      const ri=l.seq.map((h,i)=>route.has(h)?i:-1).filter(i=>i>=0),a=Math.min(...ri),b=Math.max(...ri);
+      for(let i=a+1;i<=b;i++)if(G.start[i-1]!=null)
         g+=`<path class="ln" stroke="${l.t.c}" d="${pathOf(G.V,G.start[i-1],G.end[i-1])}"/>`;});
     exits.forEach(c=>{const e=EX[c.abs];if(!e)return;const a=e.anchor&&pos[e.anchor],on=lit(c.abs);
       if(a)g+=`<path class="xl${on?'':' dim'}" d="M${a.x} ${a.y+12} L${a.x} ${e.y-14}"/>`;
