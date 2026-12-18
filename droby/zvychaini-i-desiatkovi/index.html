@@ -32,6 +32,21 @@
 .ost{font:500 13px var(--font-body);color:var(--ink-soft);margin-left:14px;white-space:nowrap}
 .ost.rep{color:var(--mark-2);background:var(--mark-2-wash);border-radius:5px;padding:1px 6px;font-weight:700}
 /* the long division adds a line a digit, so its lines are set a little smaller than the model page */
+/* long division in a corner (section 2): one digit a column, so every number stands under the right digits */
+.corner{display:grid;grid-auto-rows:1.5em;font:500 20px var(--font-mono);margin:12px 0 6px;justify-content:start;align-items:center}
+.corner>span{text-align:center;position:relative;line-height:1.4}
+/* digits sit in cells a little wider than a digit, as in a squared notebook: the comma stands on the line between two
+   cells and takes no column, so «30» under «7,00» is not split into «3 0» */
+.corner .cm::after{content:",";position:absolute;left:calc(100% - .4ch)}
+.corner .ul{border-bottom:2px solid var(--ink)}
+.corner .dn{background:var(--card-line);border-radius:4px;font-weight:700}
+.corner .fp{background:var(--mark-2-wash);border-radius:4px}
+.corner .dv,.corner .qt{border-left:2px solid var(--ink);padding:0 .6ch;text-align:left;white-space:nowrap;align-self:stretch;display:flex;align-items:center}
+.corner .dv{border-bottom:2px solid var(--ink)}
+.kn{animation:kin .35s ease both}
+@keyframes kin{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.kn{animation:none}}
+.pnote{font-size:14px;color:var(--ink-soft);margin:2px 0 6px}
 #deriv2 .ln{font-size:20px;padding:6px 0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:10px 0}
 .tl{border:2px solid var(--mark-1);background:var(--mark-1-wash);border-radius:8px;padding:6px 8px;font:600 15px/1.5 var(--font-mono)}
@@ -100,6 +115,7 @@
     <span class="stepper" id="st3"><button type="button" aria-label="Менший чисельник">−</button><output></output><button type="button" aria-label="Більший чисельник">+</button></span>
   </div>
   <p class="muted">У кожній картці три рядки: дріб, його знаменник, розкладений на прості множники, і той самий дріб десятковим записом.</p>
+  <p class="pnote">Дужки в записі означають, що цифри в них повторюються без кінця: 0,(3) = 0,333…, а 0,1(6) = 0,1666…</p>
   <div class="tiles" id="tiles" aria-live="polite"></div>
   <div class="flow">Якщо знаменник складається лише з двійок і пʼятірок (синя картка), цифри після коми закінчуються. Так виходить, бо 10 = <span class="f2">2</span>·<span class="f2">5</span>.</div>
   <div class="flow">Якщо в знаменнику є інший множник, наприклад <span class="fp">3</span>, <span class="fp">7</span> чи <span class="fp">11</span> (фіолетова картка), цифри повторюються без кінця.</div>
@@ -227,27 +243,9 @@ function longDiv(n,d){
 const decStr=R=>!R.dig.length?String(R.q):R.ps<0?`${R.q},${R.dig.join('')}`:`${R.q},${R.dig.slice(0,R.ps).join('')}${FP('('+R.dig.slice(R.ps).join('')+')')}`;
 const DIV=[{v:'3/4',sub:'кінчається'},{v:'7/8',sub:'кінчається'},{v:'2/3',sub:'не кінчається'},{v:'5/12',sub:'повтор не одразу'},{v:'1/7',sub:'повтор із 6 цифр'},{v:'7/4',sub:'більше за 1'}];
 const s2={n:5,d:12};
-function st2(){
-  const {n,d}=s2,R=longDiv(n,d),ost=(r,c='')=>`<span class="ost${c}">остача ${r}</span>`;
-  const S=[{lines:[`${frac(n,d)} = ${n} : ${d}`],text:'Дріб — це ділення чисельника на знаменник. Ділимо куточком, по одній цифрі.'}];
-  if(!R.dig.length){S.push({lines:[RES(R.q)],text:`${n} ділиться на ${d} націло — це ціле число.`});return S;}
-  S.push({lines:[`${R.q},…${ost(R.rem[0])}`],text:`${n} : ${d} = ${R.q} і остача ${R.rem[0]}. Цілих ${R.q}, тому пишемо «${R.q},». Далі шукаємо цифри після коми.`});
-  R.dig.forEach((g,i)=>{
-    const last=i===R.dig.length-1,r=R.rem[i+1],rep=last&&R.ps>=0;
-    let text=`До остачі ${R.rem[i]} дописуємо нуль, виходить ${R.rem[i]*10}. ${R.rem[i]*10} : ${d} = ${g} і остача ${r}. Цифра ${g} стає наступною після коми.`;
-    if(last&&r===0)text+=' Остача 0, тож ділення закінчилось.';
-    if(rep)text+=` Остача ${FP(r)} вже була вище. Однакова остача дає однакові цифри, тож далі все повторюватиметься.`;
-    S.push({lines:[`${R.q},${R.dig.slice(0,i).join('')}<span class="hl">${g}</span>${r?'…':''}${ost(r,rep?' rep':'')}`],text});
-  });
-  S.push(R.ps<0
-    ?{lines:[RES(decStr(R))],text:`Цифри закінчились, і ${n}/${d} записано десятковим дробом точно.`}
-    :{lines:[`${R.q},${R.dig.slice(0,R.ps).join('')}${tail(R.dig.slice(R.ps))}<span class="ost">і так без кінця</span>`],text:endless(R.dig.slice(R.ps))},
-     {lines:[RES(decStr(R))],text:`Щоб не писати цифри без кінця, ту частину, що повторюється, пишуть один раз у дужках. Вона називається <b>період</b>. Якщо цифри просто обрізати, число вийде вже не точне, а приблизне.`});
-  return S;
-}
 // the period written out again and again, each digit paler than the last: the digits do not stop, they fade out of sight
 function tail(per){
-  const reps=Math.max(2,Math.ceil(12/per.length)),all=Array(reps).fill(per).flat(),N=all.length;
+  const reps=Math.max(2,Math.ceil(8/per.length)),all=Array(reps).fill(per).flat(),N=all.length;
   return all.map((g,i)=>`<span class="fp" style="opacity:${(1-0.8*i/(N-1)).toFixed(2)}">${g}</span>`).join('')+'<span class="fp" style="opacity:.2">…</span>';
 }
 const MANY=['нулів','одиниць','двійок','трійок','четвірок','пʼятірок','шісток','сімок','вісімок','девʼяток'];
@@ -255,12 +253,81 @@ function endless(per){
   if(per.length===1)return `Остача весь час та сама, тому й цифра та сама: після ${FP(per[0])} знову ${FP(per[0])}, і знову. ${MANY[per[0]][0].toUpperCase()+MANY[per[0]].slice(1)} тут <b>нескінченно багато</b>, і ділення ніколи не закінчиться.`;
   return `Остачі йдуть ті самі, тому й цифри ті самі: група ${FP(per.join(''))} повторюється знову й знову, <b>нескінченно багато разів</b>. Ділення ніколи не закінчиться.`;
 }
-const D2=L.derivation({box:$('deriv2'),next:$('next2'),reset:$('reset2'),stages:st2,first:'Ділити →'});
+/* long division in a corner, as in a school notebook. Stage 0 sets the numbers out, stage 1 takes the whole part,
+   stage k+1 the k-th digit after the comma; the corner is laid out for the last stage from the start, so it never shifts */
+function cornerHTML(n,d,s){
+  const R=longDiv(n,d),m=R.dig.length,L=String(n).length,q=R.q,shown=Math.max(0,Math.min(m,s-1));
+  const repeat=R.ps>=0&&s>=1+m,rp=j=>repeat&&(j===R.ps||j===m)?' fp':'';
+  const cells=[];
+  const put=(r,end,str,cls,nw)=>{str=String(str);for(let i=0;i<str.length;i++)cells.push({r,c:end-str.length+1+i,t:str[i],cls:(cls||'')+(nw?' kn':'')});};
+  const sub=(r,end,v,nw)=>{put(r,end,v,'ul',nw);cells.push({r,c:end-String(v).length,t:'−',cls:nw?'kn':''});};
+  // the dividend; with no whole part its own digits are the first remainder
+  put(1,L,n,q===0?rp(0):'');
+  if(s>=1&&m)cells.filter(x=>x.r===1&&x.c===L).forEach(x=>x.cls+=' cm');
+  for(let k=1;k<=shown;k++)put(1,L+k,'0',k===shown&&s===k+1?'dn':'',k===shown&&s===k+1);
+  let row=1,remRow=null;
+  if(s>=1&&q>0){sub(2,L,q*d,s===1);put(3,L,R.rem[0],rp(0),s===1);row=remRow=3;}
+  for(let k=1;k<=shown;k++){
+    const nw=s===k+1,end=L+k;
+    if(remRow)put(remRow,end,'0',nw?'dn':'',nw);   // the zero brought down next to the remainder
+    sub(row+1,end,R.dig[k-1]*d,nw);put(row+2,end,R.rem[k],rp(k),nw);row=remRow=row+2;
+  }
+  const min=Math.min(...cells.map(x=>x.c)),gc=c=>c-min+1,ncol=L+m-min+1;
+  let q2=s>=1?`${q}${m?',':''}`+R.dig.slice(0,shown).map((g,i)=>i===shown-1&&s===i+2?`<span class="hl">${g}</span>`:g).join(''):'';
+  let h=`<div class="corner" style="grid-template-columns:repeat(${ncol},1.3ch) .5ch auto">`;
+  cells.forEach(x=>h+=`<span class="${x.cls}" style="grid-row:${x.r};grid-column:${gc(x.c)}">${x.t}</span>`);
+  return h+`<span class="dv" style="grid-row:1;grid-column:${ncol+2}">${d}</span><span class="qt" style="grid-row:2;grid-column:${ncol+2}">${q2||'&nbsp;'}</span></div>`;
+}
+const times=g=>plural(g,'раз','рази','разів');
+function text2(n,d,R,s){
+  const m=R.dig.length,q=R.q;
+  if(s===0)return `Ділимо куточком, як у зошиті. Ліворуч пишемо чисельник ${n}, праворуч — знаменник ${d}. Відповідь зʼявлятиметься під знаменником.`;
+  if(s===1){
+    if(q===0)return `${n} менше за ${d}, тож ${d} не вміщується в ${n} жодного разу. Цілих 0: пишемо у відповідь «0,» і шукаємо цифри після коми.`;
+    return `Скільки разів ${d} вміщується в ${n}? ${q} ${times(q)}: ${d} · ${q} = ${q*d}. Пишемо ${q} у відповідь. Віднімаємо: ${n} − ${q*d} = ${R.rem[0]}.`+
+      (m?' Остача не 0, тож ставимо кому й шукаємо цифри після коми.':` Остача 0: ${n}/${d} — це ціле число ${q}.`);
+  }
+  if(s<=1+m){
+    const k=s-1,num=R.rem[k-1]*10,g=R.dig[k-1],r=R.rem[k];
+    let t=q===0&&k===1?`Дописуємо до ${n} нуль (сіра клітинка) — виходить ${num}.`:`До остачі ${R.rem[k-1]} дописуємо нуль (сіра клітинка) — виходить ${num}.`;
+    t+=g?` Скільки разів ${d} вміщується в ${num}? ${g} ${times(g)}: ${d} · ${g} = ${g*d}. Пишемо ${g} у відповідь. Віднімаємо: ${num} − ${g*d} = ${r}.`
+        :` ${num} менше за ${d}, тож ${d} не вміщується жодного разу. Пишемо 0 у відповідь, остача лишається ${num}.`;
+    if(k===m&&r===0)t+=' Остача 0, тож ділення закінчилось.';
+    if(k===m&&R.ps>=0)t+=` Остача ${FP(r)} у нас уже була — обидві виділено. Далі все піде так само: знову ${r*10}, знову цифра ${R.dig[R.ps]}, знову остача ${r}…`;
+    return t;
+  }
+  if(R.ps<0)return `Цифри закінчились, і ${n}/${d} записано десятковим дробом точно.`;
+  if(s===2+m)return endless(R.dig.slice(R.ps));
+  return 'Щоб не писати цифри без кінця, ту частину, що повторюється, пишуть один раз у дужках. Вона називається <b>період</b>. Якщо цифри просто обрізати, число вийде вже не точне, а приблизне.';
+}
+const K2={s:0};
+function render2(){
+  const {n,d}=s2,R=longDiv(n,d),m=R.dig.length,S=m?2+m+(R.ps>=0?2:1):2;
+  K2.s=Math.min(K2.s,S-1);const s=K2.s;
+  const ln=(b,nw)=>`<div class="ln${nw?' enter':''}"><span class="eqs"></span><span class="body">${b}</span></div>`;
+  let h=cornerHTML(n,d,s);
+  if(!m&&s>=1)h+=ln(`${frac(n,d)} = ${RES(R.q)}`,s===1);
+  if(m&&s>=2+m){
+    if(R.ps<0)h+=ln(`${frac(n,d)} = ${RES(decStr(R))}`,s===2+m);
+    else{
+      const per=R.dig.slice(R.ps);
+      h+=ln(`${frac(n,d)} = ${R.q},${R.dig.slice(0,R.ps).join('')}${tail(per)}<span class="ost">і так без кінця</span>`,s===2+m);
+      if(s>=3+m)h+=ln(`${frac(n,d)} = ${RES(decStr(R))}`,true)+
+        `<p class="pnote">Дужки означають: цифри в них повторюються без кінця. ${R.q},${R.dig.slice(0,R.ps).join('')}${FP('('+per.join('')+')')} = ${R.q},${R.dig.slice(0,R.ps).join('')}${per.join('').repeat(Math.max(2,Math.ceil(6/per.length)))}…</p>`;
+    }
+  }
+  h+=`<div class="explain">${text2(n,d,R,s)}</div>`;
+  $('deriv2').innerHTML=h;
+  $('next2').disabled=s>=S-1;$('next2').textContent=s===0?'Ділити →':s>=S-1?'Готово':'Далі →';$('reset2').disabled=s===0;
+}
+$('next2').onclick=()=>{K2.s++;render2();};
+$('reset2').onclick=()=>{K2.s=0;render2();};
+const restart2=()=>{K2.s=0;render2();};
 let drawN,drawD;
-function draw2(){L.chips($('pick2'),DIV.map(o=>({v:o.v,label:o.v,sub:o.sub})),`${s2.n}/${s2.d}`,v=>{[s2.n,s2.d]=v.split('/').map(Number);drawN();drawD();draw2();D2.toStart();});}
-drawN=L.stepper($('stN'),{min:1,max:20,get:()=>s2.n,set:v=>{s2.n=v;draw2();D2.toStart();}});
-drawD=L.stepper($('stD'),{min:2,max:16,get:()=>s2.d,set:v=>{s2.d=v;draw2();D2.toStart();}});
-draw2();D2.render(false);
+function draw2(){L.chips($('pick2'),DIV.map(o=>({v:o.v,label:o.v,sub:o.sub})),`${s2.n}/${s2.d}`,v=>{[s2.n,s2.d]=v.split('/').map(Number);drawN();drawD();draw2();restart2();});}
+drawN=L.stepper($('stN'),{min:1,max:20,get:()=>s2.n,set:v=>{s2.n=v;draw2();restart2();}});
+drawD=L.stepper($('stD'),{min:2,max:16,get:()=>s2.d,set:v=>{s2.d=v;draw2();restart2();}});
+draw2();render2();
 
 /* ---------- 3: which fractions end ---------- */
 function primes(m){const f=[];for(let p=2;m>1;p++)while(m%p===0){f.push(p);m/=p;}return f;}
