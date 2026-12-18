@@ -102,7 +102,7 @@
   <p class="muted">У картці: дріб → знаменник на прості множники → десятковий запис.</p>
   <div class="tiles" id="tiles" aria-live="polite"></div>
   <div class="flow">Знаменник лише з <span class="f2">2</span> і <span class="f2">5</span> → цифри кінчаються, бо 10 = <span class="f2">2</span>·<span class="f2">5</span></div>
-  <div class="flow">Є інший множник (<span class="fp">3</span>, <span class="fp">7</span>, <span class="fp">11</span>…) → цифри йдуть по колу без кінця</div>
+  <div class="flow">Є інший множник (<span class="fp">3</span>, <span class="fp">7</span>, <span class="fp">11</span>…) → ті самі цифри повторюються без кінця</div>
   <div class="flow">Спершу скороти: постав чисельник 3 і глянь на 3/6 і 3/12</div>
 </section>
 
@@ -223,7 +223,7 @@ function longDiv(n,d){
   return {q,dig,rem,ps};
 }
 const decStr=R=>!R.dig.length?String(R.q):R.ps<0?`${R.q},${R.dig.join('')}`:`${R.q},${R.dig.slice(0,R.ps).join('')}${FP('('+R.dig.slice(R.ps).join('')+')')}`;
-const DIV=[{v:'3/4',sub:'кінчається'},{v:'7/8',sub:'кінчається'},{v:'2/3',sub:'по колу'},{v:'5/12',sub:'коло не одразу'},{v:'1/7',sub:'довге коло'},{v:'7/4',sub:'більше за 1'}];
+const DIV=[{v:'3/4',sub:'кінчається'},{v:'7/8',sub:'кінчається'},{v:'2/3',sub:'не кінчається'},{v:'5/12',sub:'повтор не одразу'},{v:'1/7',sub:'повтор із 6 цифр'},{v:'7/4',sub:'більше за 1'}];
 const s2={n:5,d:12};
 function st2(){
   const {n,d}=s2,R=longDiv(n,d),ost=(r,c='')=>`<span class="ost${c}">остача ${r}</span>`;
@@ -234,13 +234,24 @@ function st2(){
     const last=i===R.dig.length-1,r=R.rem[i+1],rep=last&&R.ps>=0;
     let text=`Остача ${R.rem[i]} → дописуємо нуль: ${R.rem[i]*10} : ${d} = ${g}, остача ${r}.`;
     if(last&&r===0)text+=' Остача 0 — ділення скінчилось.';
-    if(rep)text+=` Остача ${FP(r)} уже була — далі цифри підуть по колу.`;
+    if(rep)text+=` Остача ${FP(r)} уже була — тож далі підуть ті самі цифри.`;
     S.push({lines:[`${R.q},${R.dig.slice(0,i).join('')}<span class="hl">${g}</span>${r?'…':''}${ost(r,rep?' rep':'')}`],text});
   });
   S.push(R.ps<0
     ?{lines:[RES(decStr(R))],text:`Скінченний десятковий дріб: ${n}/${d} записано точно.`}
-    :{lines:[RES(decStr(R))],text:`Цифри ${FP(R.dig.slice(R.ps).join(''))} повторюються без кінця — це <b>період</b>, його пишуть у дужках. Обрізати період — уже наближення.`});
+    :{lines:[`${R.q},${R.dig.slice(0,R.ps).join('')}${tail(R.dig.slice(R.ps))}<span class="ost">і так без кінця</span>`],text:endless(R.dig.slice(R.ps))},
+     {lines:[RES(decStr(R))],text:`Нескінченний хвіст коротко пишуть так: цифри, що повторюються, — у дужках. Це <b>період</b>. Обрізати його — уже наближення.`});
   return S;
+}
+// the period written out again and again, each digit paler than the last: the digits do not stop, they fade out of sight
+function tail(per){
+  const reps=Math.max(2,Math.ceil(12/per.length)),all=Array(reps).fill(per).flat(),N=all.length;
+  return all.map((g,i)=>`<span class="fp" style="opacity:${(1-0.8*i/(N-1)).toFixed(2)}">${g}</span>`).join('')+'<span class="fp" style="opacity:.2">…</span>';
+}
+const MANY=['нулів','одиниць','двійок','трійок','четвірок','пʼятірок','шісток','сімок','вісімок','девʼяток'];
+function endless(per){
+  if(per.length===1)return `Та сама остача — та сама цифра. Після ${FP(per[0])} знову ${FP(per[0])}, і знову — ${MANY[per[0]]} <b>нескінченно багато</b>, ділення ніколи не закінчиться.`;
+  return `Та сама остача — ті самі цифри. Група ${FP(per.join(''))} повторюється знову й знову — <b>нескінченно багато разів</b>, ділення ніколи не закінчиться.`;
 }
 const D2=L.derivation({box:$('deriv2'),next:$('next2'),reset:$('reset2'),stages:st2,first:'Ділити →'});
 let drawN,drawD;
