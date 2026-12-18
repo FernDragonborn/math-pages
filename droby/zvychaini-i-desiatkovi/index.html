@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Звичайні й десяткові дроби</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/lesson.css">
+<script src="/assets/theme.js"></script>
+<style>
+/* marks of this page (docs/internals/colours.md): the factor k of cancelling — mark 4 as in the other fraction lessons;
+   the amount itself (bar fill, result) — mark 3; prime factors 2 and 5 of a denominator, which let the digits end — mark 1;
+   any other prime factor, the period it makes and the remainder that came back — mark 2: cause and effect share a colour */
+.k{color:var(--mark-4);background:var(--mark-4-wash);border-radius:5px;padding:0 .12em;font-weight:700}
+.f2{color:var(--mark-1);font-weight:700}
+.fp{color:var(--mark-2);font-weight:700}
+.bad{color:var(--alert);font-weight:700}
+.bars{display:inline-flex;flex-direction:column;gap:4px;vertical-align:middle;margin-left:12px}
+.bar{display:flex;width:150px;height:20px;border:2px solid var(--ink-soft);border-radius:3px;overflow:hidden}
+.bar span{flex:1}
+.bar span.on{background:var(--mark-3)}
+/* an inset line, not a border: a border would make the cells unequal */
+.bar span.ed{box-shadow:inset -1px 0 0 var(--card-line)}
+.bar span.on.ed{box-shadow:inset -1px 0 0 var(--card)}
+.ost{font:500 13px var(--font-body);color:var(--ink-soft);margin-left:14px;white-space:nowrap}
+.ost.rep{color:var(--mark-2);background:var(--mark-2-wash);border-radius:5px;padding:1px 6px;font-weight:700}
+/* the long division adds a line a digit, so its lines are set a little smaller than the model page */
+#deriv2 .ln{font-size:20px;padding:6px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:10px 0}
+.tl{border:2px solid var(--mark-1);background:var(--mark-1-wash);border-radius:8px;padding:6px 8px;font:600 15px/1.5 var(--font-mono)}
+.tl.tp{border-color:var(--mark-2);background:var(--mark-2-wash)}
+.tl .tz{font-size:13px;color:var(--ink-soft)}
+.tl .td{font-weight:700}
+.cmp{margin:10px 0;display:grid;gap:8px}
+.cmp .m{font-size:18px;white-space:normal}
+.cmp .lbl{display:block}
+#pick5 .chip span{white-space:nowrap;font-size:15px}
+.flow+.flow{margin-top:8px}
+/* own fraction: the two steppers stacked over a fraction bar, as the fraction itself is written */
+.own{display:flex;align-items:center;gap:12px;margin:12px 0}
+.ownfr{display:inline-flex;flex-direction:column;gap:9px;position:relative}
+.ownfr::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid var(--ink)}
+.custom .stepper{flex:none}
+</style>
+</head>
+<body>
+<nav class="site-bar" aria-label="Навігація сайту">
+  <a class="site-home" href="/">← Усі теми</a>
+  <button class="site-theme" id="site-theme" type="button" aria-label="Перемкнути тему"></button>
+</nav>
+<div class="wrap">
+
+<header>
+  <h1>Звичайні й десяткові дроби</h1>
+  <p class="sub">Десятковий дріб — той самий звичайний, тільки зі знаменником 10, 100, 1000. Але не кожен дріб так запишеш точно — тому рахують звичайними.</p>
+  <p class="needs"><b>Щоб зрозуміти цю тему, треба знати:</b> <i>чисельник і знаменник, 5 клас</i> <i>ділення з остачею, 5 клас</i> <i>розклад на прості множники, 6 клас</i></p>
+</header>
+
+<!-- 1 -->
+<section>
+  <h2><span class="num">1</span>Десятковий — теж дріб</h2>
+  <div id="pick1"></div>
+  <div class="custom"><label for="decIn">своє число:</label><input id="decIn" inputmode="decimal" autocomplete="off" placeholder="0,6"></div>
+  <p class="hint" id="decHint"></p>
+  <div class="row">
+    <button class="btn main" type="button" id="next1"></button>
+    <button class="btn" type="button" id="reset1">Згорнути назад</button>
+  </div>
+  <div class="deriv" id="deriv1" aria-live="polite"></div>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2><span class="num">2</span>Навпаки: дріб — це ділення</h2>
+  <div id="pick2"></div>
+  <div class="own"><span class="lbl">свій дріб:</span>
+    <span class="ownfr">
+      <span class="stepper" id="stN"><button type="button" aria-label="Менший чисельник">−</button><output></output><button type="button" aria-label="Більший чисельник">+</button></span>
+      <span class="stepper" id="stD"><button type="button" aria-label="Менший знаменник">−</button><output></output><button type="button" aria-label="Більший знаменник">+</button></span>
+    </span>
+  </div>
+  <div class="row">
+    <button class="btn main" type="button" id="next2"></button>
+    <button class="btn" type="button" id="reset2">Згорнути назад</button>
+  </div>
+  <div class="deriv" id="deriv2" aria-live="polite"></div>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2><span class="num">3</span>Коли цифри кінчаються</h2>
+  <div class="row"><span class="lbl">чисельник</span>
+    <span class="stepper" id="st3"><button type="button" aria-label="Менший чисельник">−</button><output></output><button type="button" aria-label="Більший чисельник">+</button></span>
+  </div>
+  <p class="muted">У картці: дріб → знаменник на прості множники → десятковий запис.</p>
+  <div class="tiles" id="tiles" aria-live="polite"></div>
+  <div class="flow">Знаменник лише з <span class="f2">2</span> і <span class="f2">5</span> → цифри кінчаються, бо 10 = <span class="f2">2</span>·<span class="f2">5</span></div>
+  <div class="flow">Є інший множник (<span class="fp">3</span>, <span class="fp">7</span>, <span class="fp">11</span>…) → цифри йдуть по колу без кінця</div>
+  <div class="flow">Спершу скороти: постав чисельник 3 і глянь на 3/6 і 3/12</div>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2><span class="num">4</span>Чому рахують звичайними</h2>
+  <div id="pick4"></div>
+  <div id="mul4" style="margin-top:8px"></div>
+  <label class="ctl"><span id="kOut"></span><input type="range" id="k4" min="1" max="6" step="1" value="2" aria-label="Скільки цифр після коми лишити"></label>
+  <div class="cmp" id="cmp" aria-live="polite"></div>
+  <div class="flow">↓ кожна відкинута цифра — маленька похибка, множення її збільшує</div>
+  <div id="pit4"></div>
+  <div class="key">
+    <div class="key-h">Рахуй звичайними дробами</div>
+    <div>Звичайний дріб — точне число.</div>
+    <div>Десятковий точний, лише коли знаменник з <span class="f2">2</span> і <span class="f2">5</span>. Інакше це вже наближення.</div>
+  </div>
+  <p class="muted">Десятковий доречний там, де точність і так обмежена:</p>
+  <table class="tv">
+    <tr><th>гроші</th><td>12,50 грн</td></tr>
+    <tr><th>виміри</th><td>1,75 м</td></tr>
+    <tr><th>наближено</th><td>≈ 0,67</td></tr>
+  </table>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2><span class="num">5</span>Як рахувати дробами</h2>
+  <div id="pick5"></div>
+  <div class="row">
+    <button class="btn main" type="button" id="next5"></button>
+    <button class="btn" type="button" id="reset5">Згорнути назад</button>
+  </div>
+  <div class="deriv" id="deriv5" aria-live="polite"></div>
+  <p class="muted" style="margin-top:16px">Три пастки:</p>
+  <div id="pit1"></div><div id="pit2"></div><div id="pit3"></div>
+  <div class="warn"><b>Звідси:</b> додають і віднімають тільки дроби з однаковим знаменником. Мішане число перед множенням і діленням — у неправильний дріб.</div>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2><span class="num">6</span>Перевір себе</h2>
+  <p class="muted">Спершу зроби сам, потім відкривай.</p>
+  <details><summary>0,35 — звичайним дробом</summary><div class="ans">= 35/100 = <b>7/20</b> (скоротили на 5).</div></details>
+  <details><summary>3/8 — десятковим</summary><div class="ans">8 = 2·2·2 — лише двійки, тож кінчається: 3 : 8 = <b>0,375</b>.</div></details>
+  <details><summary>5/6 — кінчається?</summary><div class="ans"><b>Ні.</b> 6 = 2·3, а 3 дає період: 5/6 = 0,8(3).</div></details>
+  <details><summary>0,2 · 1/3</summary><div class="ans">= 1/5 · 1/3 = <b>1/15</b>. Десятковим це 0,0(6) — точно лише з періодом.</div></details>
+  <details><summary>2/3 + 0,5</summary><div class="ans">= 2/3 + 1/2 = 4/6 + 3/6 = 7/6 = <b>1 1/6</b>.</div></details>
+  <details><summary>0,(9) — яке це число?</summary><div class="ans">1/3 = 0,(3). Помнож обидві частини на 3: 1 = 0,(9). Тож 0,(9) — це <b>рівно 1</b>.</div></details>
+</section>
+
+<div class="rule">
+  <b>Коротко:</b><br>
+  Десятковий дріб — звичайний зі знаменником 10, 100, 1000: <span class="m">0,25 = 25/100 = 1/4</span>.<br>
+  Звичайний у десятковий — ділення чисельника на знаменник.<br>
+  Цифри кінчаються, коли знаменник нескоротного дробу складається лише з 2 і 5. Інакше — період: <span class="m">1/3 = 0,(3)</span>.<br>
+  Рахують звичайними: вони точні. Десятковий — для грошей, вимірів і наближеної відповіді.<br><br>
+  Далі: <a href="../osnovna-vlastyvist-drobu/">«Основна властивість дробу»</a>, <a href="../mnozhennia-i-dilennia-drobiv/">«Множення, ділення й ступінь дробу»</a>, <a href="../spilnyi-znamennyk/">«Спільний знаменник»</a>.
+</div>
+
+</div>
+<script src="/assets/lesson.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const {frac,fmt,plural,gcd}=L;
+const K=x=>`<span class="k">${x}</span>`;
+const X=x=>`<span class="x">${K(x)}</span>`;
+const F2=x=>`<span class="f2">${x}</span>`, FP=x=>`<span class="fp">${x}</span>`;
+const RES=x=>`<span class="res">${x}</span>`;
+const mixed=(w,a,b)=>`${w}${frac(a,b)}`;
+
+// one bar per whole; a bar of many cells keeps only every tenth line, or it turns into hatching
+function bar(cells,on){
+  const every=cells>20?cells/10:1;let h='';
+  for(let i=0;i<cells;i++)h+=`<span class="${i<on?'on':''}${(i+1)%every===0&&i<cells-1?' ed':''}"></span>`;
+  return `<span class="bar">${h}</span>`;
+}
+function bars(num,den){
+  let h='';for(let w=0;w<Math.max(1,Math.ceil(num/den));w++)h+=bar(den,Math.min(den,num-w*den));
+  return `<span class="bars" aria-hidden="true">${h}</span>`;
+}
+
+/* ---------- 1: a decimal is a fraction ---------- */
+function parseDec(s){
+  const m=/^\s*(\d)\s*[,.]\s*(\d{1,2})\s*$/.exec(s);if(!m)return null;
+  const den=10**m[2].length,num=+m[1]*den+ +m[2];
+  return num>0?{s:`${m[1]},${m[2]}`,num,den,n:m[2].length}:null;
+}
+const DEC=['0,5','0,25','0,75','0,4','0,35','1,2'];
+let dec='0,25';
+function st1(){
+  const {s,num,den,n}=parseDec(dec),g=gcd(num,den),a=num/g,b=den/g;
+  const S=[
+    {lines:[`${s}${bars(num,den)}`],text:`Після коми ${n===1?'одна цифра — це десяті':'дві цифри — це соті'}: одиницю поділили на ${den} рівних частин.`},
+    {lines:[`${frac(num,den)}${bars(num,den)}`],text:`Скільки цифр після коми — стільки нулів у знаменнику. Це вже звичайний дріб.`},
+  ];
+  if(g>1)S.push({lines:[frac(`${a}·${K(g)}`,`${b}·${K(g)}`)],text:`${num} і ${den} діляться на ${K(g)} — скорочуємо.`});
+  const res=b===1?RES(a):RES(frac(a,b))+(a>b?` = ${RES(mixed(Math.floor(a/b),a%b,b))}`:'');
+  S.push({lines:[`${res}${bars(a,b)}`],text:g>1?`Частин стало ${b}, а зафарбовано стільки ж. ${s} і ${b===1?a:a+'/'+b} — одне число.`:`${num} і ${den} спільних множників не мають: дріб уже нескоротний.`});
+  return S;
+}
+const D1=L.derivation({box:$('deriv1'),next:$('next1'),reset:$('reset1'),stages:st1,first:'У звичайний →'});
+function draw1(){L.chips($('pick1'),DEC.map(v=>({v,label:v})),dec,v=>{dec=v;$('decIn').value='';$('decHint').textContent='';draw1();D1.toStart();});}
+$('decIn').oninput=e=>{
+  const v=e.target.value.trim();if(!v){$('decHint').textContent='';return;}
+  const p=parseDec(v);
+  if(!p){$('decHint').textContent='Одна цифра до коми й одна-дві після: 0,6 або 2,45.';return;}
+  $('decHint').textContent='';dec=p.s;draw1();D1.toStart();
+};
+draw1();D1.render(false);
+
+/* ---------- 2: a fraction is a division ---------- */
+// long division; rem[i] is the remainder before digit i. A remainder seen before means the digits from there repeat
+function longDiv(n,d){
+  const q=Math.floor(n/d);let r=n%d;const dig=[],rem=[r];let ps=-1;
+  while(r!==0){r*=10;dig.push(Math.floor(r/d));r%=d;const j=rem.indexOf(r);rem.push(r);if(r!==0&&j>=0){ps=j;break;}}
+  return {q,dig,rem,ps};
+}
+const decStr=R=>!R.dig.length?String(R.q):R.ps<0?`${R.q},${R.dig.join('')}`:`${R.q},${R.dig.slice(0,R.ps).join('')}${FP('('+R.dig.slice(R.ps).join('')+')')}`;
+const DIV=[{v:'3/4',sub:'кінчається'},{v:'7/8',sub:'кінчається'},{v:'2/3',sub:'по колу'},{v:'5/12',sub:'коло не одразу'},{v:'1/7',sub:'довге коло'},{v:'7/4',sub:'більше за 1'}];
+const s2={n:5,d:12};
+function st2(){
+  const {n,d}=s2,R=longDiv(n,d),ost=(r,c='')=>`<span class="ost${c}">остача ${r}</span>`;
+  const S=[{lines:[`${frac(n,d)} = ${n} : ${d}`],text:'Дріб — це ділення чисельника на знаменник. Ділимо куточком, по одній цифрі.'}];
+  if(!R.dig.length){S.push({lines:[RES(R.q)],text:`${n} ділиться на ${d} націло — це ціле число.`});return S;}
+  S.push({lines:[`${R.q},…${ost(R.rem[0])}`],text:`${n} : ${d} = ${R.q}, остача ${R.rem[0]}. ${R.q} — ціла частина, далі цифри після коми.`});
+  R.dig.forEach((g,i)=>{
+    const last=i===R.dig.length-1,r=R.rem[i+1],rep=last&&R.ps>=0;
+    let text=`Остача ${R.rem[i]} → дописуємо нуль: ${R.rem[i]*10} : ${d} = ${g}, остача ${r}.`;
+    if(last&&r===0)text+=' Остача 0 — ділення скінчилось.';
+    if(rep)text+=` Остача ${FP(r)} уже була — далі цифри підуть по колу.`;
+    S.push({lines:[`${R.q},${R.dig.slice(0,i).join('')}<span class="hl">${g}</span>${r?'…':''}${ost(r,rep?' rep':'')}`],text});
+  });
+  S.push(R.ps<0
+    ?{lines:[RES(decStr(R))],text:`Скінченний десятковий дріб: ${n}/${d} записано точно.`}
+    :{lines:[RES(decStr(R))],text:`Цифри ${FP(R.dig.slice(R.ps).join(''))} повторюються без кінця — це <b>період</b>, його пишуть у дужках. Обрізати період — уже наближення.`});
+  return S;
+}
+const D2=L.derivation({box:$('deriv2'),next:$('next2'),reset:$('reset2'),stages:st2,first:'Ділити →'});
+let drawN,drawD;
+function draw2(){L.chips($('pick2'),DIV.map(o=>({v:o.v,label:o.v,sub:o.sub})),`${s2.n}/${s2.d}`,v=>{[s2.n,s2.d]=v.split('/').map(Number);drawN();drawD();draw2();D2.toStart();});}
+drawN=L.stepper($('stN'),{min:1,max:20,get:()=>s2.n,set:v=>{s2.n=v;draw2();D2.toStart();}});
+drawD=L.stepper($('stD'),{min:2,max:16,get:()=>s2.d,set:v=>{s2.d=v;draw2();D2.toStart();}});
+draw2();D2.render(false);
+
+/* ---------- 3: which fractions end ---------- */
+function primes(m){const f=[];for(let p=2;m>1;p++)while(m%p===0){f.push(p);m/=p;}return f;}
+let s3=1;
+function draw3(){
+  let h='';
+  for(let d=2;d<=12;d++){
+    const g=gcd(s3,d),a=s3/g,b=d/g,R=longDiv(a,b),f=primes(b).map(p=>p===2||p===5?F2(p):FP(p));
+    const fz=b===1?'знаменник 1':f.length===1?`${f[0]} — просте`:`${b} = ${f.join('·')}`;
+    h+=`<div class="tl${R.ps<0?'':' tp'}"><div>${s3}/${d}${g>1?` = ${b===1?a:a+'/'+b}`:''}</div><div class="tz">${fz}</div><div class="td">${decStr(R)}</div></div>`;
+  }
+  $('tiles').innerHTML=h;
+}
+L.stepper($('st3'),{min:1,max:9,get:()=>s3,set:v=>{s3=v;draw3();}});
+draw3();
+
+/* ---------- 4: why ordinary fractions ---------- */
+const F4=[[1,3],[2,3],[1,7]];
+const s4={f:0,m:10,k:2};
+const int=v=>v.toLocaleString('uk-UA');
+function draw4(){
+  const [n,d]=F4[s4.f],mult=d*s4.m,k=s4.k,p=10**k,A=Math.round(n*p/d);
+  const s=String(A).padStart(k+1,'0'),approx=`${s.slice(0,-k)},${s.slice(-k)}`;
+  const exact=n*mult/d,P=A*mult,diff=Math.abs(P-exact*p);
+  L.chips($('pick4'),F4.map(([a,b],i)=>({v:i,label:`${a}/${b}`})),s4.f,v=>{s4.f=v;draw4();});
+  L.chips($('mul4'),[1,10,100,1000].map(m=>({v:m,label:`· ${int(d*m)}`})),s4.m,v=>{s4.m=v;draw4();});
+  $('kOut').textContent=`${k} ${plural(k,'цифра','цифри','цифр')}`;
+  $('cmp').innerHTML=
+    `<div><span class="lbl">звичайним</span><span class="m">${frac(n,d)} · ${int(mult)} = ${RES(int(exact))}</span></div>`+
+    `<div><span class="lbl">десятковим, ${k} ${plural(k,'цифра','цифри','цифр')} після коми</span><span class="m">${approx} · ${int(mult)} = <span class="bad">${fmt(P/p,k)}</span></span></div>`+
+    `<div><span class="lbl">похибка</span><span class="m">${fmt(diff/p,k)}</span></div>`;
+}
+$('k4').oninput=e=>{s4.k=+e.target.value;draw4();};
+draw4();
+L.contrast($('pit4'),{labelA:'дробами',labelB:'десятковими',
+  a:{expr:`${frac(2,3)} : ${frac(4,9)}`,steps:`= ${frac(2,3)} · ${frac(9,4)} = ${frac(18,12)} = ${RES(frac(3,2))}`,why:'Точно, без жодного округлення.'},
+  b:{expr:'0,67 : 0,44',steps:'= 1,5227… <span class="bad">≠ 1,5</span>',why:'2/3 і 4/9 округлили до сотих — і відповідь поїхала.'}});
+
+/* ---------- 5: how to compute with fractions ---------- */
+const TIPS=[
+  {sub:'десятковий → звичайний',label:'0,6 · 5/9',st:[
+    [`0,6 · ${frac(5,9)}`,'Десятковий і звичайний разом — переведи все у звичайні.'],
+    [`${frac(6,10)} · ${frac(5,9)}`,'Одна цифра після коми — знаменник 10.'],
+    [`${frac(3,5)} · ${frac(5,9)}`,`6/10 скоротили на ${K(2)}.`],
+    [frac('3·5','5·9'),'Чисельник на чисельник, знаменник на знаменник. Не перемножуй — спершу шукай, що скоротити.'],
+    [frac(`${X(3)}·${X(5)}`,`${X(5)}·${X(3)}·3`),`9 = 3·3. Закреслюємо ${K(3)} і ${K(5)}.`],
+    [RES(frac(1,3)),'Точно. Десятковим було б 0,333… без кінця.']]},
+  {sub:'мішане → неправильний',label:'2⅓ · 3/7',st:[
+    [`${mixed(2,1,3)} · ${frac(3,7)}`,'Мішане число перед множенням — у неправильний дріб.'],
+    [`${frac('2·3 + 1',3)} · ${frac(3,7)}`,'2 цілих — це 6 третин, і ще 1 третина.'],
+    [`${frac(7,3)} · ${frac(3,7)}`,'Разом 7 третин.'],
+    [frac(`${X(7)}·${X(3)}`,`${X(3)}·${X(7)}`),`Закреслюємо ${K(7)} і ${K(3)}.`],
+    [RES('1'),'7/3 і 3/7 — обернені дроби: їхній добуток 1.']]},
+  {sub:'ціле → дріб',label:'4 : 2/3',st:[
+    [`4 : ${frac(2,3)}`,'Ціле число теж можна записати дробом.'],
+    [`${frac(4,1)} : ${frac(2,3)}`,'Знаменник 1.'],
+    [`${frac(4,1)} · ${frac(3,2)}`,'Ділити на дріб — множити на перевернутий.'],
+    [frac(`${X(2)}·2·3`,`1·${X(2)}`),`4 = 2·2. Закреслюємо ${K(2)}.`],
+    [RES('6'),'Перевірка: 6 · 2/3 = 4.']]},
+  {sub:'ділення → множення',label:'3/4 : 9/8',st:[
+    [`${frac(3,4)} : ${frac(9,8)}`,'Ділимо дріб на дріб.'],
+    [`${frac(3,4)} · ${frac(8,9)}`,'Дільник перевертаємо й множимо.'],
+    [frac('3·8','4·9'),'Одним дробом, але не перемножуємо.'],
+    [frac(`${X(3)}·2·${X(4)}`,`${X(4)}·${X(3)}·3`),`8 = 2·4, 9 = 3·3. Закреслюємо ${K(3)} і ${K(4)}.`],
+    [RES(frac(2,3)),'Обійшлися без 24/36.']]},
+  {sub:'додавання → спільний знаменник',label:'1/2 + 1/3',st:[
+    [`${frac(1,2)} + ${frac(1,3)}`,'Половини й третини — різні частини, їх не додаси напряму.'],
+    [`${frac(`1·${K(3)}`,`2·${K(3)}`)} + ${frac(`1·${K(2)}`,`3·${K(2)}`)}`,'Зводимо до спільного знаменника 6.'],
+    [`${frac(3,6)} + ${frac(2,6)}`,'Тепер обидва — шості.'],
+    [RES(frac(5,6)),'Чисельники додаємо, знаменник лишається.']]},
+  {sub:'спершу скороти',label:'15/28 · 14/45',st:[
+    [`${frac(15,28)} · ${frac(14,45)}`,'Перемножиш одразу — вийде 210/1260, і його ще скорочувати.'],
+    [frac('15·14','28·45'),'Одним дробом, але не перемножуємо.'],
+    [frac(`${X(15)}·${X(14)}`,`2·${X(14)}·3·${X(15)}`),`28 = 2·14, 45 = 3·15. Закреслюємо ${K(14)} і ${K(15)}.`],
+    [RES(frac(1,6)),'Лишилось 1/(2·3).']]},
+];
+let tip=0;
+const D5=L.derivation({box:$('deriv5'),next:$('next5'),reset:$('reset5'),stages:()=>TIPS[tip].st.map(([l,text])=>({lines:[l],text})),first:'Рахувати →'});
+function draw5(){L.chips($('pick5'),TIPS.map((t,i)=>({v:i,label:t.label,sub:t.sub})),tip,v=>{tip=v;draw5();D5.toStart();});}
+draw5();D5.render(false);
+
+L.contrast($('pit1'),{labelA:'правильно',labelB:'часта помилка',
+  a:{expr:`${frac(1,2)} + ${frac(1,3)}`,steps:`= ${frac(3,6)} + ${frac(2,6)} = ${RES(frac(5,6))}`,why:'Спершу спільний знаменник.'},
+  b:{expr:`${frac(1,2)} + ${frac(1,3)}`,steps:`= ${frac('1 + 1','2 + 3')} = <span class="bad">${frac(2,5)}</span>`,why:'2/5 менше за 1/2 — а ми ж додавали! Знаменники не додають.'}});
+L.contrast($('pit2'),{labelA:'одна третя',labelB:'нуль цілих три десятих',
+  a:{expr:frac(1,3),steps:`= 0,333… = 0,${FP('(3)')}`,why:'Трійки без кінця.'},
+  b:{expr:'0,3',steps:`= ${frac(3,10)} <span class="bad">≠ ${frac(1,3)}</span>`,why:'Різниця 1/30. Помнож обидва на 30: вийде 9 замість 10.'}});
+L.contrast($('pit3'),{labelA:'правильно',labelB:'часта помилка',
+  a:{expr:`${mixed(2,1,3)} · ${frac(1,2)}`,steps:`= ${frac(7,3)} · ${frac(1,2)} = ${frac(7,6)} = ${RES(mixed(1,1,6))}`,why:'Мішане — спершу в неправильний.'},
+  b:{expr:`${mixed(2,1,3)} · ${frac(1,2)}`,steps:`= <span class="bad">${mixed(2,1,6)}</span>`,why:'Помножили тільки дробову частину, а 2 цілих забули.'}});
+})();
+</script>
+</body>
+</html>
