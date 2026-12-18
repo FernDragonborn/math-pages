@@ -19,9 +19,12 @@
 .f2{color:var(--mark-1);font-weight:700}
 .fp{color:var(--mark-2);font-weight:700}
 .bad{color:var(--alert);font-weight:700}
-.bars{display:inline-flex;flex-direction:column;gap:4px;vertical-align:middle;margin-left:12px}
+/* the bar goes first, right after «=»: numbers differ in width, and a bar after them would jump on every switch */
+.bars{display:inline-flex;flex-direction:column;gap:4px;vertical-align:middle;margin-right:14px}
 .bar{display:flex;width:150px;height:20px;border:2px solid var(--ink-soft);border-radius:3px;overflow:hidden}
 .bar span{flex:1}
+/* the line without a bar keeps its number in the same column as the others */
+.nobar{display:inline-block;width:150px;margin-right:14px}
 .bar span.on{background:var(--mark-3)}
 /* an inset line, not a border: a border would make the cells unequal */
 .bar span.ed{box-shadow:inset -1px 0 0 var(--card-line)}
@@ -194,12 +197,12 @@ let dec='0,25';
 function st1(){
   const {s,num,den,n}=parseDec(dec),g=gcd(num,den),a=num/g,b=den/g;
   const S=[
-    {lines:[`${s}${bars(num,den)}`],text:`Після коми ${n===1?'одна цифра — це десяті':'дві цифри — це соті'}: одиницю поділили на ${den} рівних частин.`},
-    {lines:[`${frac(num,den)}${bars(num,den)}`],text:`Скільки цифр після коми — стільки нулів у знаменнику. Це вже звичайний дріб.`},
+    {lines:[`${bars(num,den)}${s}`],text:`Після коми ${n===1?'одна цифра — це десяті':'дві цифри — це соті'}: одиницю поділили на ${den} рівних частин.`},
+    {lines:[`${bars(num,den)}${frac(num,den)}`],text:`Скільки цифр після коми — стільки нулів у знаменнику. Це вже звичайний дріб.`},
   ];
-  if(g>1)S.push({lines:[frac(`${a}·${K(g)}`,`${b}·${K(g)}`)],text:`${num} і ${den} діляться на ${K(g)} — скорочуємо.`});
+  if(g>1)S.push({lines:[`<span class="nobar"></span>${frac(`${a}·${K(g)}`,`${b}·${K(g)}`)}`],text:`${num} і ${den} діляться на ${K(g)} — скорочуємо.`});
   const res=b===1?RES(a):RES(frac(a,b))+(a>b?` = ${RES(mixed(Math.floor(a/b),a%b,b))}`:'');
-  S.push({lines:[`${res}${bars(a,b)}`],text:g>1?`Частин стало ${b}, а зафарбовано стільки ж. ${s} і ${b===1?a:a+'/'+b} — одне число.`:`${num} і ${den} спільних множників не мають: дріб уже нескоротний.`});
+  S.push({lines:[`${bars(a,b)}${res}`],text:g>1?`Частин стало ${b}, а зафарбовано стільки ж. ${s} і ${b===1?a:a+'/'+b} — одне число.`:`${num} і ${den} спільних множників не мають: дріб уже нескоротний.`});
   return S;
 }
 const D1=L.derivation({box:$('deriv1'),next:$('next1'),reset:$('reset1'),stages:st1,first:'У звичайний →'});
